@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">平平无奇助手（真的假的）</string>
+    <string name="a11y_label">快来当领主普通钓鱼</string>
+    <string name="a11y_desc">用于「快来当领主」普通钓鱼辅助：截屏识别抛竿/收线/结算，并模拟点击与长按。不会读取密码或其它应用文字。</string>
+</resources>

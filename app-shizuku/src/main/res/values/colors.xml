@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ui_bg">#F6F2F6</color>
+    <color name="ui_card">#FFFFFF</color>
+    <color name="ui_border">#E8DCE8</color>
+    <color name="ui_primary">#8E6385</color>
+    <color name="ui_pressed">#734D6B</color>
+    <color name="ui_soft">#F1E6F0</color>
+    <color name="ui_softtext">#6B4564</color>
+    <color name="ui_accent">#C4849A</color>
+    <color name="ui_accentsoft">#FAF0F3</color>
+    <color name="ui_text">#2E222D</color>
+    <color name="ui_text2">#736071</color>
+    <color name="ui_ready">#5E7F72</color>
+    <color name="ui_readybg">#E7F2ED</color>
+    <color name="ui_pend">#B0747D</color>
+    <color name="ui_pendbg">#F8EBEE</color>
+    <color name="ui_scrim">#F6F2F6</color>
+    <color name="ui_divider">#F0E7EF</color>
+    <color name="ui_inputbg">#FBF8FB</color>
+</resources>
