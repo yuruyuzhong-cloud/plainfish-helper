@@ -27,18 +27,17 @@ import android.widget.TextView
  * Only affects looks; fishing / recognition logic does not read this.
  */
 object UiTheme {
-    const val JINGXUAN = "theme_jingxuan"
-    const val LONG = "theme_long"
+    const val GREEN = "theme_green"
     const val DARK = "theme_dark"
     const val KEY_THEME = "ui_theme"
-    val ALL = listOf(JINGXUAN, LONG, DARK)
+    val ALL = listOf(GREEN, DARK)
 
     private fun prefs(ctx: Context) =
         ctx.getSharedPreferences(FishingPrefs.NAME, Context.MODE_PRIVATE)
 
-    /** Default: 青绿 · 镜玄 on the accessibility build, 粉紫 · 珑 on the Shizuku build. */
-    fun defaultTheme(ctx: Context): String =
-        if (ctx.packageName.endsWith(".shizuku")) LONG else JINGXUAN
+    /** Default: the pure-color green glass theme on both builds. */
+    @Suppress("UNUSED_PARAMETER")
+    fun defaultTheme(ctx: Context): String = GREEN
 
     fun current(ctx: Context): String {
         val v = prefs(ctx).getString(KEY_THEME, null)
@@ -124,66 +123,35 @@ object UiTheme {
 
     private fun c(s: String) = Color.parseColor(s)
 
-    val jingxuan = Palette(
-        id = JINGXUAN, dark = false,
-        bg = c("#C8E4E0"), orb1 = c("#FF1A9A90"), orb2 = c("#FFD4A020"), orb3 = c("#FF3090D0"),
+    val green = Palette(
+        id = GREEN, dark = false,
+        bg = c("#CDE8DC"), orb1 = c("#FF0F9F6E"), orb2 = c("#FF34D399"), orb3 = c("#FF6EE7B7"),
         railTop = c("#18FFFFFF"), railBottom = c("#0DFFFFFF"), railBorder = c("#80FFFFFF"),
         cardTop = c("#06FFFFFF"), cardBottom = c("#03FFFFFF"),
         cardRimTL = c("#FCFFFFFF"), cardRimMid = c("#66FFFFFF"), cardRimBR = c("#C4FFFFFF"),
         cardSheen = c("#1EFFFFFF"), glow = c("#00000000"),
         tipsTop = c("#08FFFFFF"), tipsBottom = c("#04FFFFFF"),
         tipsRimTL = c("#FAFFFFFF"), tipsRimBR = c("#B8FFFFFF"),
-        primary = c("#4B7A7C"), primaryGlassTop = c("#994F8284"), primaryGlassBottom = c("#80396365"),
-        pressed = c("#365B5D"), onPrimary = Color.WHITE,
-        soft = c("#B8E2EFEF"), softText = c("#294F51"), accent = c("#B99E6B"), accentSoft = c("#CCF8F2E4"),
-        text = c("#0C1F21"), text2 = c("#3A5557"),
-        ready = c("#266B58"), readyBg = c("#99E0F2EB"),
-        readyGlassTop = c("#2EDDF3EB"), readyGlassBottom = c("#1CCBEAD8"),
-        pend = c("#986532"), pendBg = c("#99F8EFE3"),
-        pendGlassTop = c("#2EFAF0E2"), pendGlassBottom = c("#1CF2E2CC"),
-        divider = c("#404B7A7C"), inputBg = c("#14FFFFFF"), inputBorder = c("#CCFFFFFF"),
-        navActiveTop = c("#30FFFFFF"), navActiveBottom = c("#1CEBF5F4"),
-        navActiveRimTL = c("#FFFFFFFF"), navActiveRimBR = c("#B04B7A7C"), navActiveText = c("#294F51"),
-        heroScrim = c("#EAF2F1"),
+        primary = c("#0F8A62"), primaryGlassTop = c("#9910A37A"), primaryGlassBottom = c("#800B7A5A"),
+        pressed = c("#0B6B4F"), onPrimary = Color.WHITE,
+        soft = c("#B8D8F0E4"), softText = c("#0F5C45"), accent = c("#2F9E78"), accentSoft = c("#CCE3F6EC"),
+        text = c("#0C1F18"), text2 = c("#35584C"),
+        ready = c("#246E5D"), readyBg = c("#99DEF2EC"),
+        readyGlassTop = c("#2EDCF3EC"), readyGlassBottom = c("#1CC8E9DD"),
+        pend = c("#98602E"), pendBg = c("#99F8EEE2"),
+        pendGlassTop = c("#2EFAF0E3"), pendGlassBottom = c("#1CF2E1CC"),
+        divider = c("#3B0F8A62"), inputBg = c("#14FFFFFF"), inputBorder = c("#CCFFFFFF"),
+        navActiveTop = c("#40FFFFFF"), navActiveBottom = c("#1CE3F6EC"),
+        navActiveRimTL = c("#FFFFFFFF"), navActiveRimBR = c("#A60F8A62"), navActiveText = c("#0F5C45"),
+        heroScrim = c("#EAF6F0"),
         ovFillTop = c("#16FFFFFF"), ovFillBottom = c("#0AFFFFFF"),
         ovRimTL = c("#FCFFFFFF"), ovRimMid = c("#70FFFFFF"), ovRimBR = c("#C0FFFFFF"), ovGlow = c("#00000000"),
-        ovText = c("#192B2D"), ovStats = c("#31595B"),
+        ovText = c("#10241C"), ovStats = c("#0F6B50"),
         ovBtnTop = c("#26FFFFFF"), ovBtnBottom = c("#14FFFFFF"),
-        ovBtnRimTL = c("#FAFFFFFF"), ovBtnRimBR = c("#B0FFFFFF"), ovBtnText = c("#294F51"),
-        ballHaloOuter = c("#284B7A7C"), ballHalo = c("#1AFFFFFF"),
-        ballRingTop = c("#1FFFFFFF"), ballRingBottom = c("#14E4F0EF"),
-        ballRingRimTL = c("#FFFFFFFF"), ballRingRimBR = c("#B84B7A7C"),
-    )
-
-    val long = Palette(
-        id = LONG, dark = false,
-        bg = c("#EBD6E8"), orb1 = c("#FFA04080"), orb2 = c("#FFE060A0"), orb3 = c("#FFA060F0"),
-        railTop = c("#18FFFFFF"), railBottom = c("#0DFFFFFF"), railBorder = c("#80FFFFFF"),
-        cardTop = c("#06FFFFFF"), cardBottom = c("#03FFFFFF"),
-        cardRimTL = c("#FCFFFFFF"), cardRimMid = c("#66FFFFFF"), cardRimBR = c("#C4FFFFFF"),
-        cardSheen = c("#1EFFFFFF"), glow = c("#00000000"),
-        tipsTop = c("#08FFFFFF"), tipsBottom = c("#04FFFFFF"),
-        tipsRimTL = c("#FAFFFFFF"), tipsRimBR = c("#B8FFFFFF"),
-        primary = c("#8E6385"), primaryGlassTop = c("#99866A8E"), primaryGlassBottom = c("#80764E6E"),
-        pressed = c("#6E4866"), onPrimary = Color.WHITE,
-        soft = c("#B8F0E4EE"), softText = c("#5F3B58"), accent = c("#C4849A"), accentSoft = c("#CCFAF0F4"),
-        text = c("#1A0F18"), text2 = c("#4E3C4C"),
-        ready = c("#376B59"), readyBg = c("#99E2F2EC"),
-        readyGlassTop = c("#2EDFF3EB"), readyGlassBottom = c("#1CCCE9DC"),
-        pend = c("#9E5E68"), pendBg = c("#99F8EAEE"),
-        pendGlassTop = c("#2EFAECF0"), pendGlassBottom = c("#1CF2DCE2"),
-        divider = c("#3D8E6385"), inputBg = c("#14FFFFFF"), inputBorder = c("#CCFFFFFF"),
-        navActiveTop = c("#40FFFFFF"), navActiveBottom = c("#1CF5EBF4"),
-        navActiveRimTL = c("#FFFFFFFF"), navActiveRimBR = c("#A68E6385"), navActiveText = c("#5F3B58"),
-        heroScrim = c("#F4EDF5"),
-        ovFillTop = c("#16FFFFFF"), ovFillBottom = c("#0AFFFFFF"),
-        ovRimTL = c("#FCFFFFFF"), ovRimMid = c("#70FFFFFF"), ovRimBR = c("#C0FFFFFF"), ovGlow = c("#00000000"),
-        ovText = c("#2A1D29"), ovStats = c("#6B4564"),
-        ovBtnTop = c("#26FFFFFF"), ovBtnBottom = c("#14FFFFFF"),
-        ovBtnRimTL = c("#FAFFFFFF"), ovBtnRimBR = c("#B0FFFFFF"), ovBtnText = c("#5F3B58"),
-        ballHaloOuter = c("#288E6385"), ballHalo = c("#1AFFFFFF"),
-        ballRingTop = c("#1FFFFFFF"), ballRingBottom = c("#14F2E4F0"),
-        ballRingRimTL = c("#FFFFFFFF"), ballRingRimBR = c("#B88E6385"),
+        ovBtnRimTL = c("#FAFFFFFF"), ovBtnRimBR = c("#B0FFFFFF"), ovBtnText = c("#0F5C45"),
+        ballHaloOuter = c("#280F8A62"), ballHalo = c("#1AFFFFFF"),
+        ballRingTop = c("#1FFFFFFF"), ballRingBottom = c("#14E4EEF0"),
+        ballRingRimTL = c("#FFFFFFFF"), ballRingRimBR = c("#B80F8A62"),
     )
 
     val dark = Palette(
@@ -218,9 +186,8 @@ object UiTheme {
     )
 
     fun palette(id: String): Palette = when (id) {
-        LONG -> long
         DARK -> dark
-        else -> jingxuan
+        else -> green
     }
 
     fun paletteOf(ctx: Context) = palette(current(ctx))
@@ -507,7 +474,7 @@ object UiTheme {
 
         activity.window.navigationBarColor = p.bg
         activity.window.statusBarColor = Color.TRANSPARENT
-        // v1.6.12: do not blur the activity window; the fixed wallpaper stays crisp.
+        // v1.6.12: do not blur the activity window; the fixed backdrop stays crisp.
         androidx.core.view.WindowInsetsControllerCompat(activity.window, activity.window.decorView).apply {
             isAppearanceLightStatusBars = !p.dark
             isAppearanceLightNavigationBars = !p.dark
@@ -611,28 +578,8 @@ object UiTheme {
 
         // Gaussian-blurred ambient backdrop so translucent glass reads as frosted, not plastic
         val density = ctx.resources.displayMetrics.density
-        fun heroWallpaper(): Bitmap? {
-            val name = when (p.id) {
-                LONG -> "bg_hero_long"
-                JINGXUAN -> "bg_hero_jingxuan"
-                else -> "bg_hero_banner"
-            }
-            val rid = drawableId(ctx, name).takeIf { it != 0 }
-                ?: drawableId(ctx, "bg_hero_banner").takeIf { it != 0 }
-                ?: drawableId(ctx, "bg_hero_jingxuan")
-            if (rid == 0) return null
-            return try {
-                val opts = android.graphics.BitmapFactory.Options().apply {
-                    inPreferredConfig = Bitmap.Config.ARGB_8888
-                    inSampleSize = 1
-                    inScaled = false
-                }
-                // Decode from resource — works for bitmap drawables; vector falls back null.
-                android.graphics.BitmapFactory.decodeResource(ctx.resources, rid, opts)
-            } catch (_: Throwable) {
-                null
-            }
-        }
+        // Open-source build: no artwork wallpaper; the pure-color ambient gradient is the backdrop.
+        fun heroWallpaper(): Bitmap? = null
         val wall = heroWallpaper()
         val backdrop = AmbientGlassBackdrop(p.bg, p.orb1, p.orb2, p.orb3, blurRadiusDp = 0f).also {
             it.setDensity(density)
@@ -664,15 +611,10 @@ object UiTheme {
 
         // v1.6.5: bind frosted blur on tinted buttons / pills after their backgrounds are set below
 
-        // Hero
+        // Hero: pure-color blended gradient banner (vector/shape drawable, no artwork).
         val hero = activity.findViewById<ImageView>(id(ctx, "heroImage"))
         if (hero != null) {
-            val name = when (p.id) {
-                JINGXUAN -> "bg_hero_jingxuan"
-                LONG -> "bg_hero_long"
-                else -> "bg_hero_banner"
-            }
-            val d = drawableId(ctx, name)
+            val d = drawableId(ctx, "bg_hero_banner")
             if (d != 0) hero.setImageResource(d)
         }
         activity.findViewById<View>(id(ctx, "heroScrim"))?.background = heroScrim(p)
@@ -744,7 +686,7 @@ object UiTheme {
         bindTree(root)
     }
 
-    private val themeKeys = listOf(JINGXUAN to "jingxuan", LONG to "long", DARK to "dark")
+    private val themeKeys = listOf(GREEN to "green", DARK to "dark")
 
     fun applyThemeOptions(activity: Activity, p: Palette) {
         val ctx: Context = activity
@@ -787,7 +729,7 @@ object UiTheme {
         }
     }
 
-    /** Wire the four theme option views (present in phone settings and tablet appearance section). */
+    /** Wire the theme option views (present in phone settings and tablet appearance section). */
     fun bindThemeOptions(activity: Activity, onChanged: () -> Unit) {
         val ctx: Context = activity
         for ((tid, key) in themeKeys) {

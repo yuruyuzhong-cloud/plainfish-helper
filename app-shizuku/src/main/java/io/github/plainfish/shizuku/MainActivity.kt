@@ -55,6 +55,24 @@ class MainActivity : AppCompatActivity() {
             io.github.plainfish.common.FishingPrefs.setAlertEnabled(this, checked)
         }
 
+        val btnMainModeFish = findViewById<Button>(R.id.btnMainModeFish)
+        val btnMainModeStory = findViewById<Button>(R.id.btnMainModeStory)
+        fun refreshMainMode() {
+            val isMain = io.github.plainfish.common.FishingPrefs.isMainStory(this)
+            btnMainModeFish?.alpha = if (isMain) 0.5f else 1f
+            btnMainModeStory?.alpha = if (isMain) 1f else 0.5f
+        }
+        refreshMainMode()
+        btnMainModeFish?.setOnClickListener {
+            io.github.plainfish.common.FishingPrefs.setBotMode(this, "fishing")
+            refreshMainMode()
+        }
+        btnMainModeStory?.setOnClickListener {
+            io.github.plainfish.common.FishingPrefs.setBotMode(this, "mainstory")
+            refreshMainMode()
+            android.widget.Toast.makeText(this, "已切到主线(试验)，悬浮窗点「开始」运行", android.widget.Toast.LENGTH_SHORT).show()
+        }
+
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)

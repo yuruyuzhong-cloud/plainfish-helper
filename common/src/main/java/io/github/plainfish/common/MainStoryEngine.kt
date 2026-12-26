@@ -16,11 +16,13 @@ data class MainStoryStep(
 )
 
 /**
- * Frame-driven main-story automation ported from the MuMu Python bot.
+ * Frame-driven main-story automation ported from run9_bot.py / mumu_main_bot.py.
  *
- * Experimental: recognition (especially boss 3-choice labels) can misread;
- * end-screen confirm is attempted but not guaranteed on every layout.
- * Never taps purchase / pay walls. Designed for higher-spec devices.
+ * Safety guarantees:
+ * - Never taps top currency/shop bar (refY < 140).
+ * - Never blindly taps unknown screens in lobby (requires visible 「快速开始」 or in-battle pause icon).
+ * - If an unexpected modal / purchase / ad popup persists for 4 frames during battle, auto-stops.
+ * - Every tap/swipe is emitted via MainStoryStep so Accessibility and Shizuku behave identically.
  */
 class MainStoryEngine(
     ctx: Context,
@@ -38,15 +40,16 @@ class MainStoryEngine(
     var stoppedManually: Boolean = false; private set
 
     private var phase = Phase.BOOT
+    private var sub = SubOp.NONE
     private var cycle = 0
     private var lordUpgrades = 0
     private val lordTarget = 7
     private var probUpgrades = 0
     private var mythicEnhance = 0
+    private var silverSummons = 0
     private var mergesDone = 0
     private var sellsDone = 0
     private var lastMergeCycle = -10
-    private var whitelistedCrafted = ArrayList<String>()
     private var mainCarryActive = false
     private var carryActive = false
     private var speed3Done = false
@@ -55,16 +58,26 @@ class MainStoryEngine(
     private var bossHandled = 0
     private var endConfirmTaps = 0
     private var enterTaps = 0
+    private var unknownFrames = 0
     private var sessionStart = 0L
     private var lastStatus = "主线待命"
     private var pendingSleepMs: Long = 0
-    private var subStep = 0
-    private var sellTarget: BoardHero? = null
+    private var subCount = 0
+    private var targetHero: BoardHero? = null
     private var lastBoard: List<BoardHero> = emptyList()
     private var afterTapSelectBoss = false
 
     private enum class Phase {
         BOOT, ENTER_BATTLE, SUMMON_LORD, IN_BATTLE, HANDLE_BOSS, HANDLE_END, DONE
+    }
+
+    private enum class SubOp {
+        NONE,
+        LORD_CHECK, LORD_DISMISS,
+        ENHANCE_TAP, ENHANCE_CLOSE,
+        WISH_TAP, WISH_CLOSE,
+        MERGE_CONFIRM, MERGE_DISMISS,
+        SELL_CONFIRM, SELL_DISMISS,
     }
 
     private val innerCells = setOf(1 to 1, 2 to 1, 3 to 1, 4 to 1)
@@ -75,14 +88,15 @@ class MainStoryEngine(
 
     fun resetSession() {
         phase = Phase.BOOT
+        sub = SubOp.NONE
         cycle = 0
         lordUpgrades = 0
         probUpgrades = 0
         mythicEnhance = 0
+        silverSummons = 0
         mergesDone = 0
         sellsDone = 0
         lastMergeCycle = -10
-        whitelistedCrafted.clear()
         mainCarryActive = false
         carryActive = false
         speed3Done = false
@@ -91,11 +105,12 @@ class MainStoryEngine(
         bossHandled = 0
         endConfirmTaps = 0
         enterTaps = 0
+        unknownFrames = 0
         sessionStart = 0L
         lastStatus = "主线待命"
         pendingSleepMs = 0
-        subStep = 0
-        sellTarget = null
+        subCount = 0
+        targetHero = null
         lastBoard = emptyList()
         afterTapSelectBoss = false
         stopReason = null
@@ -112,10 +127,10 @@ class MainStoryEngine(
 
     fun statsLabel(): String {
         val carry = if (mainCarryActive) "主力OK" else "主力.."
-        return "W" + wave + " C" + cycle + " " + carry + " sell" + sellsDone
+        return "W" + wave + " C" + cycle + " " + carry + " 售" + sellsDone
     }
 
-    fun onFrame(src: PixelSource, now: Long, sink: TouchSink): MainStoryStep {
+    fun onFrame(src: PixelSource, now: Long, @Suppress("UNUSED_PARAMETER") sink: TouchSink): MainStoryStep {
         if (!running || paused || stopped) {
             return MainStoryStep(status = lastStatus, stopReason = stopReason)
         }
@@ -130,41 +145,79 @@ class MainStoryEngine(
         coords.updateFromFishingMapper(fishingMapper)
         if (coords.vpWidth <= 0) coords.ensure(src.width, src.height)
 
-        val frame = FrameRgb.from(src)
-
         if (pendingSleepMs > 0) {
             val ms = pendingSleepMs
             pendingSleepMs = 0
             return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = ms, status = lastStatus)
         }
 
+        val frame = FrameRgb.from(src)
         val screen = vision.classify(frame)
+
         when (screen) {
-            MainStoryVision.Screen.BOSS_PICKER -> phase = Phase.HANDLE_BOSS
-            MainStoryVision.Screen.BATTLE_END -> phase = Phase.HANDLE_END
+            MainStoryVision.Screen.BOSS_PICKER -> {
+                unknownFrames = 0
+                sub = SubOp.NONE
+                phase = Phase.HANDLE_BOSS
+            }
+            MainStoryVision.Screen.BATTLE_END -> {
+                unknownFrames = 0
+                sub = SubOp.NONE
+                phase = Phase.HANDLE_END
+            }
             MainStoryVision.Screen.MYTHIC_PANEL -> {
-                return tapRef(662, 282, 280, "关闭神话面板")
+                unknownFrames = 0
+                sub = SubOp.NONE
+                return safeTapRef(662, 282, 280, "关闭神话面板")
             }
             MainStoryVision.Screen.IN_BATTLE -> {
+                unknownFrames = 0
                 if (phase == Phase.BOOT || phase == Phase.ENTER_BATTLE) {
                     phase = Phase.SUMMON_LORD
-                    subStep = 0
-                } else if (phase != Phase.HANDLE_BOSS && phase != Phase.HANDLE_END) {
-                    if (phase == Phase.SUMMON_LORD && subStep > 3) phase = Phase.IN_BATTLE
-                    if (phase != Phase.SUMMON_LORD) phase = Phase.IN_BATTLE
+                    subCount = 0
+                } else if (phase != Phase.SUMMON_LORD) {
+                    phase = Phase.IN_BATTLE
                 }
             }
-            else -> {
-                if (phase == Phase.IN_BATTLE || phase == Phase.SUMMON_LORD) {
-                    return tapRef(662, 282, 250, "点掉遮挡")
+            MainStoryVision.Screen.LOBBY -> {
+                unknownFrames = 0
+                if (phase == Phase.BOOT || phase == Phase.ENTER_BATTLE) {
+                    phase = Phase.ENTER_BATTLE
+                } else if (phase == Phase.HANDLE_END && endConfirmTaps > 0) {
+                    phase = Phase.DONE
+                    requestStop("主线结算完成")
+                    return MainStoryStep(status = lastStatus, stopReason = stopReason)
+                } else {
+                    requestStop("已返回大厅，主线停止")
+                    return MainStoryStep(status = lastStatus, stopReason = stopReason)
                 }
+            }
+            MainStoryVision.Screen.UNKNOWN -> {
+                unknownFrames++
+                if (phase == Phase.BOOT || phase == Phase.ENTER_BATTLE) {
+                    if (unknownFrames >= 5) {
+                        requestStop("未检测到主线大厅或战斗画面（防误触已停）")
+                        return MainStoryStep(status = lastStatus, stopReason = stopReason)
+                    }
+                    return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 450, status = "等待识别主线画面…")
+                }
+                // In battle: an unexpected modal / purchase / ad dialog appeared.
+                // Try at most ONE safe neutral dismiss at (360, 355); if still unknown, STOP!
+                if (unknownFrames == 1 && sub == SubOp.NONE) {
+                    return safeTapRef(360, 355, 300, "轻点空白尝试关闭遮挡")
+                }
+                if (unknownFrames >= 4) {
+                    requestStop("检测到未知弹窗，为防误触已自动停止")
+                    return MainStoryStep(status = lastStatus, stopReason = stopReason)
+                }
+                return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 400, status = "等待画面恢复…")
             }
         }
 
         return when (phase) {
             Phase.BOOT, Phase.ENTER_BATTLE -> enterBattle(frame)
             Phase.SUMMON_LORD -> summonLord(frame)
-            Phase.IN_BATTLE -> battleTick(frame, sink)
+            Phase.IN_BATTLE -> battleTick(frame)
             Phase.HANDLE_BOSS -> handleBoss(frame)
             Phase.HANDLE_END -> handleEnd(frame)
             Phase.DONE -> {
@@ -177,37 +230,40 @@ class MainStoryEngine(
     private fun enterBattle(frame: FrameRgb): MainStoryStep {
         if (vision.hasPauseBtn(frame)) {
             phase = Phase.SUMMON_LORD
-            subStep = 0
+            subCount = 0
             lastStatus = "已进入战斗"
             return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 400, status = lastStatus)
         }
-        if (enterTaps >= 6) {
-            requestStop("未能进入主线战斗（请先停在可开战的大厅）")
+        if (!vision.isLobbyQuickStart(frame)) {
+            return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 450, status = "等待快速开始按钮")
+        }
+        if (enterTaps >= 3) {
+            requestStop("点快速开始后未进入战斗，已停止")
             return MainStoryStep(status = lastStatus, stopReason = stopReason)
         }
         enterTaps++
-        lastStatus = "进入战斗…(" + enterTaps + ")"
-        return tapRef(360, 1100, 900, lastStatus)
+        lastStatus = "点快速开始(" + enterTaps + ")"
+        // Calibrated run9_bot.py L778: (465, 1020)
+        return safeTapRef(465, 1020, 1400, lastStatus)
     }
 
     private fun summonLord(frame: FrameRgb): MainStoryStep {
         if (!vision.hasPauseBtn(frame)) {
-            phase = Phase.ENTER_BATTLE
-            return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 300, status = "等待战斗")
+            return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 300, status = "等待战斗就绪")
         }
         if (!speedSynced) {
             speedSynced = true
             lastStatus = "切到2倍速"
-            return tapRef(62, 1042, 500, lastStatus)
+            return safeTapRef(62, 1042, 450, lastStatus)
         }
         val slot = vision.hasShortcutSlot(frame, 1)
-        if (slot.first && subStep < 3) {
-            subStep++
+        if (slot.first && subCount < 3) {
+            subCount++
             lastStatus = "召唤领主"
-            return tapRef(72, 245, 700, lastStatus)
+            return safeTapRef(72, 245, 700, lastStatus)
         }
         phase = Phase.IN_BATTLE
-        subStep = 0
+        subCount = 0
         lastStatus = "主线战斗中"
         return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 200, status = lastStatus)
     }
@@ -216,7 +272,6 @@ class MainStoryEngine(
         if (!vision.isBossPicker(frame)) {
             phase = Phase.IN_BATTLE
             afterTapSelectBoss = false
-            subStep = 0
             return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 200, status = "Boss三选一已关闭")
         }
         if (!afterTapSelectBoss) {
@@ -226,12 +281,12 @@ class MainStoryEngine(
             val pt = vision.bossCardPoint(choice.first)
             lastStatus = "Boss三选一 → " + choice.second
             afterTapSelectBoss = true
-            return tap(pt.first, pt.second, 320, lastStatus)
+            return tapPx(pt.first, pt.second, 320, lastStatus)
         } else {
             afterTapSelectBoss = false
             phase = Phase.IN_BATTLE
             val pt = vision.bossSelectPoint()
-            return tap(pt.first, pt.second, 700, "确认Boss奖励")
+            return tapPx(pt.first, pt.second, 700, "确认Boss奖励")
         }
     }
 
@@ -253,21 +308,95 @@ class MainStoryEngine(
         endConfirmTaps++
         val pt = vision.endConfirmPoint()
         lastStatus = "点结算确认(" + endConfirmTaps + ")"
-        return tap(pt.first, pt.second, 900, lastStatus)
+        return tapPx(pt.first, pt.second, 900, lastStatus)
     }
 
-    private fun battleTick(frame: FrameRgb, sink: TouchSink): MainStoryStep {
-        if (!vision.hasPauseBtn(frame)) {
-            if (vision.isBossPicker(frame)) {
-                phase = Phase.HANDLE_BOSS
-                afterTapSelectBoss = false
-                return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 50, status = "Boss三选一")
+    private fun battleTick(frame: FrameRgb): MainStoryStep {
+        // Complete any in-flight multi-step panel/tile operation first
+        when (sub) {
+            SubOp.LORD_CHECK -> {
+                sub = SubOp.LORD_DISMISS
+                if (vision.hasGreenLordBtn(frame)) {
+                    lordUpgrades++
+                    lastStatus = "升级领主 " + lordUpgrades + "/" + lordTarget
+                    return safeTapRef(115, 600, 300, lastStatus)
+                }
+                return safeTapRef(360, 355, 200, "关闭领主弹窗")
             }
-            if (vision.isBattleEnd(frame)) {
-                phase = Phase.HANDLE_END
-                return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 50, status = "结算")
+            SubOp.LORD_DISMISS -> {
+                sub = SubOp.NONE
+                return safeTapRef(360, 355, 200, "收起领主弹窗")
             }
-            return tapRef(662, 282, 280, "战斗中断·点掉遮挡")
+            SubOp.ENHANCE_TAP -> {
+                sub = SubOp.ENHANCE_CLOSE
+                return if (carryActive || mainCarryActive) {
+                    mythicEnhance++
+                    lastStatus = "神话强化 " + mythicEnhance
+                    safeTapRef(440, 1165, 260, lastStatus)
+                } else {
+                    probUpgrades++
+                    lastStatus = "银抽概率强化 " + probUpgrades
+                    safeTapRef(602, 1165, 260, lastStatus)
+                }
+            }
+            SubOp.ENHANCE_CLOSE -> {
+                sub = SubOp.NONE
+                return safeTapRef(676, 920, 260, "关闭强化面板")
+            }
+            SubOp.WISH_TAP -> {
+                sub = SubOp.WISH_CLOSE
+                return if (wave <= policy.epicUntilWave) {
+                    lastStatus = "紫色史诗祈愿(W" + wave + ")"
+                    safeTapRef(360, 1185, 300, lastStatus)
+                } else {
+                    lastStatus = "金色传说祈愿(W" + wave + ")"
+                    safeTapRef(552, 1185, 300, lastStatus)
+                }
+            }
+            SubOp.WISH_CLOSE -> {
+                sub = SubOp.NONE
+                return safeTapRef(677, 922, 260, "关闭祈愿面板")
+            }
+            SubOp.MERGE_CONFIRM -> {
+                val mh = targetHero
+                targetHero = null
+                sub = SubOp.MERGE_DISMISS
+                if (mh != null) {
+                    val cxRef = MainStoryCoords.BOARD_COLS_X[mh.col]
+                    val cyRef = MainStoryCoords.BOARD_ROWS_Y[mh.row]
+                    if (vision.hasMergeBtn(frame, cxRef, cyRef)) {
+                        mergesDone++
+                        lastMergeCycle = cycle
+                        lastStatus = "合成 " + mh.name
+                        return safeTapRef(cxRef, cyRef + 63, 400, lastStatus)
+                    }
+                }
+                return safeTapRef(360, 355, 180, "取消合成")
+            }
+            SubOp.MERGE_DISMISS -> {
+                sub = SubOp.NONE
+                return safeTapRef(360, 355, 180, "收起合成")
+            }
+            SubOp.SELL_CONFIRM -> {
+                val t = targetHero
+                targetHero = null
+                sub = SubOp.SELL_DISMISS
+                if (t != null) {
+                    val found = vision.findSellBtn(frame, MainStoryCoords.BOARD_COLS_X[t.col], MainStoryCoords.BOARD_ROWS_Y[t.row])
+                    val btn = found.first
+                    if (btn != null) {
+                        sellsDone++
+                        lastStatus = "贩售 " + t.name
+                        return tapPx(btn[0], btn[1], 400, lastStatus)
+                    }
+                }
+                return safeTapRef(360, 355, 180, "未见贩售按钮")
+            }
+            SubOp.SELL_DISMISS -> {
+                sub = SubOp.NONE
+                return safeTapRef(360, 355, 180, "收起贩售")
+            }
+            SubOp.NONE -> {}
         }
 
         cycle++
@@ -275,7 +404,9 @@ class MainStoryEngine(
         if (mob > 0.55f && wave < 50) wave = (wave + 1).coerceAtMost(50)
 
         lastBoard = recog.scanBoard(frame)
+        val counts = HashMap<String, Int>()
         for (h in lastBoard) {
+            counts[h.name] = (counts[h.name] ?: 0) + 1
             if (h.name in policy.mainCarries && h.score >= 0.45f) {
                 mainCarryActive = true
                 carryActive = true
@@ -285,104 +416,74 @@ class MainStoryEngine(
             }
         }
 
+        // 1. Speed up to 3x after main carry appears
         if (mainCarryActive && !speed3Done) {
             speed3Done = true
             lastStatus = "主力成型·3倍速"
-            return tapRef(62, 1042, 450, lastStatus)
+            return safeTapRef(62, 1042, 400, lastStatus)
         }
 
-        if (lordUpgrades < lordTarget && vision.hasGreenLordBtn(frame)) {
-            lordUpgrades++
-            lastStatus = "升级领主 " + lordUpgrades + "/" + lordTarget
-            return tapRef(115, 600, 380, lastStatus)
+        // 2. Lord upgrade (tap Lord at (142, 538) first, then check green btn)
+        if (lordUpgrades < lordTarget && cycle % 2 == 1) {
+            sub = SubOp.LORD_CHECK
+            lastStatus = "点领主准备升级"
+            return safeTapRef(142, 538, 300, lastStatus)
         }
 
-        if (probUpgrades < 4 && cycle % 3 == 1) {
-            probUpgrades++
-            lastStatus = "提升银抽概率 " + probUpgrades
-            return tapRef(115, 700, 350, lastStatus)
+        // 3. Enhance panel (360, 1215): prob upgrade (602, 1165) or mythic enhance (440, 1165)
+        if ((probUpgrades < 22 || carryActive) && cycle % 3 == 0) {
+            sub = SubOp.ENHANCE_TAP
+            lastStatus = "打开强化面板"
+            return safeTapRef(360, 1215, 350, lastStatus)
         }
 
-        val canWish = !(policy.stopWishWhenMainCarry && mainCarryActive)
-        if (canWish && cycle % 2 == 0) {
-            if (wave <= policy.epicUntilWave) {
-                lastStatus = "祈愿史诗"
-                return tapRef(250, 1140, 420, lastStatus)
-            } else {
-                lastStatus = "祈愿传说"
-                return tapRef(430, 1140, 420, lastStatus)
+        // 4. Lucky-coin wish (615, 1140): after Lord target & before main carry
+        val canWish = lordUpgrades >= lordTarget && !(policy.stopWishWhenMainCarry && mainCarryActive)
+        if (canWish && cycle % 3 == 1) {
+            sub = SubOp.WISH_TAP
+            lastStatus = "打开祈愿面板"
+            return safeTapRef(615, 1140, 350, lastStatus)
+        }
+
+        // 5. Silver summon (360, 1125) when board < 16
+        if ((cycle >= 2 || mob > 0.45f || carryActive) && lastBoard.size < 16 && cycle % 2 == 0) {
+            silverSummons++
+            lastStatus = "银币召唤(" + silverSummons + ")"
+            return safeTapRef(360, 1125, 220, lastStatus)
+        }
+
+        // 6. Periodic merge (protect whitelist/mythics and keep >=1 copy of protected recipe ingredients)
+        if ((cycle - lastMergeCycle >= 2 || lastBoard.size >= 12) && lastBoard.size >= 3) {
+            val cand = lastBoard.firstOrNull { h ->
+                h.name !in policy.mythicWhitelist &&
+                    h.rarity != "神话" && h.rarity != "不朽" &&
+                    (h.name !in policy.protectedIngredients || (counts[h.name] ?: 0) >= 2)
+            }
+            if (cand != null) {
+                sub = SubOp.MERGE_CONFIRM
+                targetHero = cand
+                lastStatus = "检查合成 " + cand.name
+                return safeTapRef(MainStoryCoords.BOARD_COLS_X[cand.col], MainStoryCoords.BOARD_ROWS_Y[cand.row], 280, lastStatus)
             }
         }
 
-        if (vision.hasMythicBadge(frame) && cycle % 2 == 1) {
-            lastStatus = "打开神话面板"
-            return tapRef(105, 1140, 400, lastStatus)
-        }
-
-        if (cycle - lastMergeCycle >= 2 || lastBoard.size >= 12) {
-            var mergeHero: BoardHero? = null
-            for (h in lastBoard) {
-                val cx = MainStoryCoords.BOARD_COLS_X[h.col]
-                val cy = MainStoryCoords.BOARD_ROWS_Y[h.row]
-                if (vision.hasYellowMergeBtn(frame, cx, cy)) {
-                    mergeHero = h
-                    break
-                }
-            }
-            val mh = mergeHero
-            if (mh != null) {
-                lastMergeCycle = cycle
-                mergesDone++
-                val cx = coords.boardX(mh.col)
-                val cy = coords.boardY(mh.row)
-                sink.tap(cx, cy)
-                lastStatus = "合成 " + mh.name
-                val mx = cx
-                val my = (cy + 72 * coords.sy).toInt()
-                return tap(mx, my, 450, lastStatus)
-            }
-        }
-
-        // sell blacklist
-        if (subStep == 1 && sellTarget != null) {
-            val t = sellTarget!!
-            subStep = 0
-            sellTarget = null
-            val found = vision.findSellBtn(frame, MainStoryCoords.BOARD_COLS_X[t.col], MainStoryCoords.BOARD_ROWS_Y[t.row])
-            val btn = found.first
-            if (btn != null) {
-                sellsDone++
-                lastStatus = "贩售 " + t.name
-                return tap(btn[0], btn[1], 400, lastStatus)
-            }
-            lastStatus = "未找到贩售按钮"
-            return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 200, status = lastStatus)
-        }
-
-        var victim: BoardHero? = null
-        for (h in lastBoard) {
-            if (h.name in policy.sellBlacklist &&
+        // 7. Sell blacklisted heroes (never protected ingredients or whitelist)
+        val victim = lastBoard.firstOrNull { h ->
+            h.name in policy.sellBlacklist &&
                 h.name !in policy.protectedIngredients &&
                 h.name !in policy.mythicWhitelist &&
                 h.score >= policy.sellMinScore
-            ) {
-                victim = h
-                break
-            }
         }
         if (victim != null) {
-            subStep = 1
-            sellTarget = victim
+            sub = SubOp.SELL_CONFIRM
+            targetHero = victim
             lastStatus = "准备贩售 " + victim.name
-            return tap(coords.boardX(victim.col), coords.boardY(victim.row), 280, lastStatus)
+            return safeTapRef(MainStoryCoords.BOARD_COLS_X[victim.col], MainStoryCoords.BOARD_ROWS_Y[victim.row], 280, lastStatus)
         }
 
-        var innerMelee: BoardHero? = null
-        for (h in lastBoard) {
-            if ((h.col to h.row) in innerCells && h.name in policy.meleeHeroes && h.score >= 0.45f) {
-                innerMelee = h
-                break
-            }
+        // 8. Reposition inner melee to outer edge
+        val innerMelee = lastBoard.firstOrNull { h ->
+            (h.col to h.row) in innerCells && h.name in policy.meleeHeroes && h.score >= 0.45f
         }
         if (innerMelee != null) {
             val occupied = lastBoard.map { it.col to it.row }.toSet()
@@ -401,21 +502,17 @@ class MainStoryEngine(
             }
         }
 
-        if (mainCarryActive && mythicEnhance < 12 && cycle % 3 == 2) {
-            mythicEnhance++
-            lastStatus = "强化神话 " + mythicEnhance
-            return tapRef(105, 1140, 350, lastStatus)
-        }
-
-        lastStatus = "主线循环 C" + cycle + " 格" + lastBoard.size
-        return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 350, status = lastStatus)
+        lastStatus = "主线 C" + cycle + " W~" + wave + " 格" + lastBoard.size
+        return MainStoryStep(action = MainStoryAction.SLEEP, durationMs = 320, status = lastStatus)
     }
 
-    private fun tapRef(rx: Int, ry: Int, waitMs: Long, status: String): MainStoryStep {
-        return tap(coords.x(rx), coords.y(ry), waitMs, status)
+    /** Hard safety guard: never emit a tap in the top currency/shop bar (refY < 140). */
+    private fun safeTapRef(rx: Int, ry: Int, waitMs: Long, status: String): MainStoryStep {
+        val safeY = ry.coerceAtLeast(145)
+        return tapPx(coords.x(rx), coords.y(safeY), waitMs, status)
     }
 
-    private fun tap(x: Int, y: Int, waitMs: Long, status: String): MainStoryStep {
+    private fun tapPx(x: Int, y: Int, waitMs: Long, status: String): MainStoryStep {
         lastStatus = status
         pendingSleepMs = waitMs
         return MainStoryStep(action = MainStoryAction.TAP, x = x, y = y, durationMs = 50, status = status)

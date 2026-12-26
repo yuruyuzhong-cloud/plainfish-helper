@@ -18,6 +18,16 @@ class MainStoryVision(private val coords: MainStoryCoords) {
         return m[2] > 130f && m[0] < 120f
     }
 
+    /** Detect the 「快速开始」 orange/gold button at (465, 1020) on the main-story battle lobby. */
+    fun isLobbyQuickStart(frame: FrameRgb): Boolean {
+        if (hasPauseBtn(frame) || isBossPicker(frame) || isBattleEnd(frame)) return false
+        val btn = mapRect(370, 990, 560, 1050)
+        val orange = frame.ratio(btn[0], btn[1], btn[2], btn[3]) { rr, g, b ->
+            rr > 190 && g > 110 && g < 210 && b < 110
+        }
+        return orange > 0.35f
+    }
+
     fun isBossPicker(frame: FrameRgb): Boolean {
         val sel = mapRect(265, 865, 455, 930)
         val ban = mapRect(230, 185, 490, 235)
@@ -36,7 +46,6 @@ class MainStoryVision(private val coords: MainStoryCoords) {
     }
 
     fun isMythicPanelOpen(frame: FrameRgb): Boolean {
-        // Left mythic column cream/panel look + close affordance area.
         val left = mapRect(40, 360, 220, 920)
         val cream = frame.ratio(left[0], left[1], left[2], left[3]) { rr, g, b -> rr > 210 && g > 200 && b > 180 }
         val accent = frame.ratio(left[0], left[1], left[2], left[3]) { rr, g, b -> rr > 160 && g < 120 && b < 120 }
@@ -44,17 +53,15 @@ class MainStoryVision(private val coords: MainStoryCoords) {
     }
 
     fun hasMythicBadge(frame: FrameRgb): Boolean {
-        // Red count badge near bottom-left 神话 button ~ (153,1107) r=16
         val cx = coords.x(153); val cy = coords.y(1107)
         val rad = (16 * coords.sx).toInt().coerceAtLeast(8)
-        var red = 0; var white = 0; var n = 0
+        var red = 0; var white = 0
         for (y in (cy - rad)..(cy + rad)) {
             for (x in (cx - rad)..(cx + rad)) {
                 if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > rad * rad) continue
                 val p = frame.rgb(x, y)
                 if (p[0] > 170 && p[0] - p[1] > 55 && p[0] - p[2] > 45) red++
                 if (p[0] > 200 && p[1] > 200 && p[2] > 200) white++
-                n++
             }
         }
         return red >= 40 && white >= 8
@@ -72,15 +79,19 @@ class MainStoryVision(private val coords: MainStoryCoords) {
         return green > 0.20f
     }
 
-    fun hasYellowMergeBtn(frame: FrameRgb, cxRef: Int, cyRef: Int): Boolean {
+    /** Detect the brown/gold 「合成」 button centred ~63px below a tapped hero tile. */
+    fun hasMergeBtn(frame: FrameRgb, cxRef: Int, cyRef: Int): Boolean {
         val cx = coords.x(cxRef); val cy = coords.y(cyRef)
-        val by = (cy + 72 * coords.sy).toInt().coerceAtMost(frame.height - 1)
-        val x1 = (cx - 40 * coords.sx).toInt().coerceAtLeast(0)
-        val x2 = (cx + 40 * coords.sx).toInt().coerceAtMost(frame.width)
-        val y1 = (by - 16 * coords.sy).toInt().coerceAtLeast(0)
-        val y2 = (by + 16 * coords.sy).toInt().coerceAtMost(frame.height)
-        val gold = frame.ratio(x1, y1, x2, y2) { rr, g, b -> rr > 215 && g > 145 && b < 75 }
-        return gold > 0.22f
+        val by = (cy + 63 * coords.sy).toInt().coerceAtMost(frame.height - 1)
+        val x1 = (cx - 46 * coords.sx).toInt().coerceAtLeast(0)
+        val x2 = (cx + 46 * coords.sx).toInt().coerceAtMost(frame.width)
+        val y1 = (by - 18 * coords.sy).toInt().coerceAtLeast(0)
+        val y2 = (by + 18 * coords.sy).toInt().coerceAtMost(frame.height)
+        val warm = frame.ratio(x1, y1, x2, y2) { rr, g, b ->
+            (rr > 150 && g > 85 && b < 85 && rr - b > 65)
+        }
+        val white = frame.ratio(x1, y1, x2, y2) { rr, g, b -> rr > 200 && g > 200 && b > 200 }
+        return warm > 0.28f && white > 0.03f
     }
 
     fun findSellBtn(frame: FrameRgb, cxRef: Int, cyRef: Int): Pair<IntArray?, Float> {
@@ -119,7 +130,6 @@ class MainStoryVision(private val coords: MainStoryCoords) {
 
     fun monsterBarRatio(frame: FrameRgb): Float {
         val bar = mapRect(240, 156, 515, 172)
-        // approximate column-red mean
         return frame.ratio(bar[0], bar[1], bar[2], bar[3]) { rr, g, b -> rr > 165 && g < 95 && b < 95 }
     }
 
@@ -128,10 +138,10 @@ class MainStoryVision(private val coords: MainStoryCoords) {
         if (isBossPicker(frame)) return Screen.BOSS_PICKER
         if (isBattleEnd(frame)) return Screen.BATTLE_END
         if (isMythicPanelOpen(frame)) return Screen.MYTHIC_PANEL
+        if (isLobbyQuickStart(frame)) return Screen.LOBBY
         return Screen.UNKNOWN
     }
 
-    /** Orange confirm button center on end screen. */
     fun endConfirmPoint(): Pair<Int, Int> = coords.x(360) to coords.y(1185)
 
     fun bossCardPoint(card: Int): Pair<Int, Int> {

@@ -70,6 +70,14 @@ class FishingOverlayService : Service() {
             if (key == null || key == io.github.plainfish.common.UiTheme.KEY_THEME) {
                 view.post { io.github.plainfish.common.UiTheme.applyOverlay(view) }
             }
+            if (key == null || key == FishingPrefs.KEY_MODE) {
+                view.post {
+                    val main = FishingPrefs.isMainStory(this)
+                    useMainStory = main
+                    view.findViewById<Button>(R.id.btnModeFish)?.alpha = if (main) 0.45f else 1f
+                    view.findViewById<Button>(R.id.btnModeMain)?.alpha = if (main) 1f else 0.45f
+                }
+            }
         }
         themeListener = l
         io.github.plainfish.common.UiTheme.prefsOf(this).registerOnSharedPreferenceChangeListener(l)
@@ -81,6 +89,7 @@ class FishingOverlayService : Service() {
         }
         themeListener = null
         if (::engine.isInitialized) engine.requestStop("服务已关闭", manual = true)
+        if (::mainEngine.isInitialized) mainEngine.requestStop("服务已关闭", manual = true)
         ShizukuUserServiceHub.unbind()
         removeOverlay()
         worker.shutdownNow()
