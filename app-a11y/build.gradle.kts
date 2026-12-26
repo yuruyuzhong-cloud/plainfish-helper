@@ -9,8 +9,8 @@ android {
         applicationId = "io.github.plainfish.a11y"
         minSdk = 30
         targetSdk = 34
-        versionCode = 28
-        versionName = "2.0.0"
+        versionCode = 29
+        versionName = "2.1.0"
     }
     buildTypes {
         release {

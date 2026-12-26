@@ -48,7 +48,7 @@
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
-            android:text="v2.0.0 · 无障碍版"
+            android:text="v2.1.0 · 无障碍版"
             android:textColor="@color/ui_text"
             android:textSize="11sp" />
 
@@ -186,7 +186,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
-            android:text="仅用于普通海港钓鱼"
+            android:text="普通海港钓鱼 + 试验性主线"
             android:textColor="@color/ui_text2"
             android:textSize="11.5sp" />
 
@@ -278,7 +278,7 @@
                     android:paddingTop="4dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="4dp"
-                    android:text="v2.0.0 · 无障碍版"
+                    android:text="v2.1.0 · 无障碍版"
                     android:textColor="@color/ui_text"
                     android:textSize="11sp" />
 
@@ -655,7 +655,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:letterSpacing="0.03"
-                    android:text="仅用于普通海港钓鱼 · 适配多分辨率"
+                    android:text="普通海港钓鱼 + 试验性主线（高配）· 适配多分辨率"
                     android:textColor="@color/ui_text2"
                     android:textSize="11.5sp" />
                     <TextView
@@ -1091,7 +1091,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:letterSpacing="0.03"
-                android:text="仅用于普通海港钓鱼 · 适配多分辨率"
+                android:text="普通海港钓鱼 + 试验性主线（高配）· 适配多分辨率"
                 android:textColor="@color/ui_text2"
                 android:textSize="11.5sp" />
                 <TextView

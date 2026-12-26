@@ -53,6 +53,24 @@ class ShellUserService : IShellUserService.Stub {
 
     override fun holdUp(x: Int, y: Int): Int = motion("UP", x, y)
 
+    override fun execSwipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Long): Int {
+        return try {
+            val p = Runtime.getRuntime().exec(
+                arrayOf(
+                    "input", "swipe",
+                    x1.toString(), y1.toString(),
+                    x2.toString(), y2.toString(),
+                    durationMs.coerceAtLeast(1L).toString(),
+                )
+            )
+            val code = p.waitFor()
+            p.destroy()
+            code
+        } catch (_: Exception) {
+            -1
+        }
+    }
+
     private fun motion(action: String, x: Int, y: Int): Int {
         return try {
             val p = Runtime.getRuntime().exec(arrayOf("input", "motionevent", action, x.toString(), y.toString()))

@@ -18,9 +18,12 @@ import android.widget.TextView
 import android.widget.Toast
 import io.github.plainfish.common.BotAction
 import io.github.plainfish.common.BotEngine
+import io.github.plainfish.common.FishingPrefs
+import io.github.plainfish.common.MainStoryAction
+import io.github.plainfish.common.MainStoryEngine
+import io.github.plainfish.common.TouchSink
 import io.github.plainfish.common.CoordMapper
 import io.github.plainfish.common.FishingVision
-import io.github.plainfish.common.TouchSink
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -32,6 +35,8 @@ class FishingAccessibilityService : AccessibilityService() {
     private lateinit var mapper: CoordMapper
     private lateinit var vision: FishingVision
     private lateinit var engine: BotEngine
+    private lateinit var mainEngine: MainStoryEngine
+    @Volatile private var useMainStory = false
 
     private var overlay: View? = null
     private var chrome: io.github.plainfish.common.OverlayChrome? = null
@@ -44,6 +49,8 @@ class FishingAccessibilityService : AccessibilityService() {
         mapper = CoordMapper()
         vision = FishingVision(mapper)
         engine = BotEngine(mapper, vision)
+        mainEngine = MainStoryEngine(this, mapper)
+        useMainStory = FishingPrefs.isMainStory(this)
         mainHandler.post { showOverlay() }
         if (!loopStarted) {
             loopStarted = true
@@ -147,30 +154,79 @@ class FishingAccessibilityService : AccessibilityService() {
         overlayHost?.let { host -> chromeRef.layoutApplier = { p -> host.applyLayout(p) } }
         chrome = chromeRef
 
+        fun refreshModeButtons() {
+            val main = FishingPrefs.isMainStory(this)
+            useMainStory = main
+            view.findViewById<Button>(R.id.btnModeFish).alpha = if (main) 0.45f else 1f
+            view.findViewById<Button>(R.id.btnModeMain).alpha = if (main) 1f else 0.45f
+        }
+        refreshModeButtons()
+        view.findViewById<Button>(R.id.btnModeFish).setOnClickListener {
+            if (engine.running || mainEngine.running) {
+                Toast.makeText(this, "请先停止再切换模式", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            FishingPrefs.setBotMode(this, "fishing")
+            refreshModeButtons()
+            setStatus("模式:钓鱼")
+        }
+        view.findViewById<Button>(R.id.btnModeMain).setOnClickListener {
+            if (engine.running || mainEngine.running) {
+                Toast.makeText(this, "请先停止再切换模式", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            FishingPrefs.setBotMode(this, "mainstory")
+            refreshModeButtons()
+            setStatus("模式:主线(试验)")
+            Toast.makeText(this, "主线为试验性功能，建议配置较高的设备使用", Toast.LENGTH_LONG).show()
+        }
         view.findViewById<Button>(R.id.btnStart).setOnClickListener {
             if (!ScreenCaptureHub.isRunning) {
                 idleText = "未开截屏"
                 setStatus("未开截屏")
-                Toast.makeText(this, "请先打开「快来当领主钓鱼助手·无障碍」点②开启高速截屏权限", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "请先打开应用点②开启高速截屏权限", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
-            engine.targetRounds = io.github.plainfish.common.FishingPrefs.targetRounds(this)
-            engine.resetSession()
-            engine.stopped = false
-            engine.running = true
-            engine.paused = false
-            setStatus("运行中")
-            setStats("已钓 0")
+            useMainStory = FishingPrefs.isMainStory(this)
+            if (useMainStory) {
+                chrome?.setCollapsed(true)
+                mainEngine.resetSession()
+                mainEngine.stopped = false
+                mainEngine.running = true
+                mainEngine.paused = false
+                engine.running = false
+                setStatus("主线运行中")
+                setStats(mainEngine.statsLabel())
+            } else {
+                engine.targetRounds = FishingPrefs.targetRounds(this)
+                engine.resetSession()
+                engine.stopped = false
+                engine.running = true
+                engine.paused = false
+                mainEngine.running = false
+                setStatus("运行中")
+                setStats("已钓 0")
+            }
             updateKeepAwake()
         }
         view.findViewById<Button>(R.id.btnPause).setOnClickListener {
-            if (engine.stopped) return@setOnClickListener
-            engine.paused = !engine.paused
-            setStatus(if (engine.paused) "已暂停" else "运行中")
+            if (useMainStory) {
+                if (mainEngine.stopped) return@setOnClickListener
+                mainEngine.paused = !mainEngine.paused
+                setStatus(if (mainEngine.paused) "已暂停" else "主线运行中")
+            } else {
+                if (engine.stopped) return@setOnClickListener
+                engine.paused = !engine.paused
+                setStatus(if (engine.paused) "已暂停" else "运行中")
+            }
             updateKeepAwake()
         }
         view.findViewById<Button>(R.id.btnStop).setOnClickListener {
-            engine.requestStop("手动停止", manual = true)
+            if (useMainStory) {
+                mainEngine.requestStop("手动停止", manual = true)
+            } else {
+                engine.requestStop("手动停止", manual = true)
+            }
             idleText = "已停止"
             setStatus("已停止")
             updateKeepAwake()
@@ -190,7 +246,7 @@ class FishingAccessibilityService : AccessibilityService() {
 
     private fun refreshIdleStatus() {
         if (!::engine.isInitialized) return
-        val active = engine.running && !engine.stopped
+        val active = (engine.running && !engine.stopped) || (::mainEngine.isInitialized && mainEngine.running && !mainEngine.stopped)
         if (!active) {
             val ready = ScreenCaptureHub.isRunning
             val text = when {
@@ -205,7 +261,7 @@ class FishingAccessibilityService : AccessibilityService() {
     }
 
     private fun updateKeepAwake() {
-        val on = ::engine.isInitialized && engine.running && !engine.paused && !engine.stopped
+        val on = (::engine.isInitialized && engine.running && !engine.paused && !engine.stopped) || (::mainEngine.isInitialized && mainEngine.running && !mainEngine.paused && !mainEngine.stopped)
         mainHandler.post { chrome?.setKeepAwake(on) }
     }
 
@@ -241,7 +297,9 @@ class FishingAccessibilityService : AccessibilityService() {
         var alertedStop: String? = null
         while (!Thread.currentThread().isInterrupted) {
             try {
-                if (!engine.running || engine.paused || engine.stopped) {
+                val mainActive = ::mainEngine.isInitialized && mainEngine.running && !mainEngine.paused && !mainEngine.stopped
+                val fishActive = engine.running && !engine.paused && !engine.stopped
+                if (!mainActive && !fishActive) {
                     Thread.sleep(80)
                     continue
                 }
@@ -269,42 +327,74 @@ class FishingAccessibilityService : AccessibilityService() {
                 }
                 emptyCount = 0
                 mapper.ensure(src.width, src.height)
-                val step = engine.onFrame(src, System.currentTimeMillis(), sink)
-                val stale = step.stopReason == null && ScreenCaptureHub.frameAgeMs() > 1500L
-                setStatus(
-                    when {
+                if (mainActive) {
+                    val step = mainEngine.onFrame(src, System.currentTimeMillis(), sink)
+                    when (step.action) {
+                        MainStoryAction.TAP -> dispatchTap(step.x, step.y, step.durationMs.coerceAtLeast(40))
+                        MainStoryAction.SWIPE -> dispatchSwipe(step.x, step.y, step.x2, step.y2, step.durationMs.coerceAtLeast(200))
+                        else -> {}
+                    }
+                    val stale = step.stopReason == null && ScreenCaptureHub.frameAgeMs() > 1500L
+                    setStatus(when {
                         step.stopReason != null -> step.status
                         stale -> "截屏停更"
                         else -> step.status
-                    }
-                )
-                setStats(engine.statsLabel(System.currentTimeMillis()))
-                if (step.stopReason != null) {
-                    idleText = "已停止"
-                    updateKeepAwake()
-                }
-                if (step.stopReason != null) {
-                    val reason = step.stopReason
-                    if (reason != alertedStop) {
-                        alertedStop = reason
-                        mainHandler.post {
-                            Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
-                            if (!engine.stoppedManually) {
-                                io.github.plainfish.common.StopAlert.notifyAutoStop(this, reason ?: "")
+                    })
+                    setStats(mainEngine.statsLabel())
+                    if (step.stopReason != null) {
+                        idleText = "已停止"
+                        updateKeepAwake()
+                        val reason = step.stopReason
+                        if (reason != alertedStop) {
+                            alertedStop = reason
+                            mainHandler.post {
+                                Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
+                                if (!mainEngine.stoppedManually) {
+                                    io.github.plainfish.common.StopAlert.notifyAutoStop(this, reason ?: "")
+                                }
                             }
                         }
+                    } else {
+                        alertedStop = null
                     }
+                    val delay = when (step.action) {
+                        MainStoryAction.SLEEP -> step.durationMs
+                        MainStoryAction.SWIPE -> 80L
+                        else -> 120L
+                    }
+                    if (delay > 0) Thread.sleep(delay)
                 } else {
-                    alertedStop = null
+                    val step = engine.onFrame(src, System.currentTimeMillis(), sink)
+                    val stale = step.stopReason == null && ScreenCaptureHub.frameAgeMs() > 1500L
+                    setStatus(when {
+                        step.stopReason != null -> step.status
+                        stale -> "截屏停更"
+                        else -> step.status
+                    })
+                    setStats(engine.statsLabel(System.currentTimeMillis()))
+                    if (step.stopReason != null) {
+                        idleText = "已停止"
+                        updateKeepAwake()
+                        val reason = step.stopReason
+                        if (reason != alertedStop) {
+                            alertedStop = reason
+                            mainHandler.post {
+                                Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
+                                if (!engine.stoppedManually) {
+                                    io.github.plainfish.common.StopAlert.notifyAutoStop(this, reason ?: "")
+                                }
+                            }
+                        }
+                    } else {
+                        alertedStop = null
+                    }
+                    val delay = when (step.action) {
+                        BotAction.SLEEP -> step.durationMs
+                        BotAction.PRESS_HOLD -> 20L
+                        else -> 150L
+                    }
+                    if (delay > 0) Thread.sleep(delay)
                 }
-                // SLEEP: wait the release duration computed by the reel control.
-                // PRESS_HOLD: dispatchTap already waited for the press to finish.
-                val delay = when (step.action) {
-                    BotAction.SLEEP -> step.durationMs
-                    BotAction.PRESS_HOLD -> 20L
-                    else -> 150L
-                }
-                if (delay > 0) Thread.sleep(delay)
             } catch (ie: InterruptedException) {
                 break
             } catch (e: Exception) {
@@ -332,5 +422,24 @@ class FishingAccessibilityService : AccessibilityService() {
         }
         latch.await(durationMs + 1500, TimeUnit.MILLISECONDS)
     }
-}
 
+    private fun dispatchSwipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Long) {
+        val path = Path()
+        path.moveTo(x1.toFloat(), y1.toFloat())
+        path.lineTo(x2.toFloat(), y2.toFloat())
+        val stroke = GestureDescription.StrokeDescription(path, 0, durationMs.coerceAtLeast(1))
+        val gesture = GestureDescription.Builder().addStroke(stroke).build()
+        val latch = CountDownLatch(1)
+        mainHandler.post {
+            dispatchGesture(gesture, object : GestureResultCallback() {
+                override fun onCompleted(gestureDescription: GestureDescription?) {
+                    latch.countDown()
+                }
+                override fun onCancelled(gestureDescription: GestureDescription?) {
+                    latch.countDown()
+                }
+            }, null)
+        }
+        latch.await(durationMs + 1500, TimeUnit.MILLISECONDS)
+    }
+}

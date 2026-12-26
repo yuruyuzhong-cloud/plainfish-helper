@@ -19,6 +19,44 @@
         android:paddingBottom="10dp"
         android:visibility="gone">
         <LinearLayout
+            android:id="@+id/modeRow"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp">
+            <Button
+                android:id="@+id/btnModeFish"
+                android:layout_width="0dp"
+                android:layout_height="30dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:text="钓鱼"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"
+                android:background="@drawable/bg_overlay_btn"
+                android:textColor="#325A5C"
+                android:stateListAnimator="@null" />
+            <Button
+                android:id="@+id/btnModeMain"
+                android:layout_width="0dp"
+                android:layout_height="30dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:text="主线(试验)"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"
+                android:background="@drawable/bg_overlay_btn"
+                android:textColor="#325A5C"
+                android:stateListAnimator="@null" />
+        </LinearLayout>
+
+        <LinearLayout
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:layout_width="match_parent"

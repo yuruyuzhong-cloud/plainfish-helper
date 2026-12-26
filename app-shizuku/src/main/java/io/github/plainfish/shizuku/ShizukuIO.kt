@@ -155,6 +155,11 @@ class ShizukuTouch(private val context: Context) : TouchSink {
         val svc = ShizukuUserServiceHub.ensureBound(context) ?: return
         try { svc.execPress(x, y, durationMs) } catch (_: Exception) {}
     }
+
+    fun swipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Long) {
+        val svc = ShizukuUserServiceHub.ensureBound(context) ?: return
+        try { svc.execSwipe(x1, y1, x2, y2, durationMs) } catch (_: Exception) {}
+    }
 }
 
 class ShizukuCapture(private val context: Context) {

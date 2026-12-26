@@ -1,0 +1,867 @@
+{
+  "version": 1,
+  "total_heroes": 49,
+  "counts_by_rarity": {
+    "普通": 5,
+    "稀有": 5,
+    "史诗": 5,
+    "传说": 4,
+    "神话": 22,
+    "不朽": 8
+  },
+  "distinctness": {
+    "max_off_diagonal_ncc": 0.6797,
+    "mean_max_off_diagonal_ncc": 0.4776,
+    "jitter_2px_top1_accuracy": "49/49",
+    "min_jitter_margin": 0.1439,
+    "top5_most_similar_pairs": [
+      {
+        "score": 0.6797,
+        "a": "弓箭手(稀有)",
+        "b": "修女(稀有)"
+      },
+      {
+        "score": 0.6797,
+        "a": "修女(稀有)",
+        "b": "弓箭手(稀有)"
+      },
+      {
+        "score": 0.6701,
+        "a": "浮游炮(稀有)",
+        "b": "修女(稀有)"
+      },
+      {
+        "score": 0.6407,
+        "a": "鬼武者(稀有)",
+        "b": "弓箭手(稀有)"
+      },
+      {
+        "score": 0.6382,
+        "a": "十字军(稀有)",
+        "b": "鬼武者(稀有)"
+      }
+    ]
+  },
+  "heroes": [
+    {
+      "id": 1,
+      "name": "爆破手",
+      "rarity": "普通",
+      "template": "templates/hero_01.png",
+      "source_image": "43_heroes_top.png",
+      "crop_box": [
+        73,
+        444,
+        169,
+        540
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 2,
+      "name": "战士",
+      "rarity": "普通",
+      "template": "templates/hero_02.png",
+      "source_image": "43_heroes_top.png",
+      "crop_box": [
+        230,
+        444,
+        326,
+        540
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 3,
+      "name": "元素灵",
+      "rarity": "普通",
+      "template": "templates/hero_03.png",
+      "source_image": "43_heroes_top.png",
+      "crop_box": [
+        387,
+        444,
+        483,
+        540
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 4,
+      "name": "猎手",
+      "rarity": "普通",
+      "template": "templates/hero_04.png",
+      "source_image": "43_heroes_top.png",
+      "crop_box": [
+        545,
+        444,
+        641,
+        540
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 5,
+      "name": "游侠",
+      "rarity": "普通",
+      "template": "templates/hero_05.png",
+      "source_image": "43_heroes_top.png",
+      "crop_box": [
+        73,
+        662,
+        169,
+        758
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 6,
+      "name": "弓箭手",
+      "rarity": "稀有",
+      "template": "templates/hero_06.png",
+      "source_image": "43_heroes_top.png",
+      "crop_box": [
+        230,
+        662,
+        326,
+        758
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 7,
+      "name": "浮游炮",
+      "rarity": "稀有",
+      "template": "templates/hero_07.png",
+      "source_image": "43_heroes_top.png",
+      "crop_box": [
+        387,
+        662,
+        483,
+        758
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 8,
+      "name": "十字军",
+      "rarity": "稀有",
+      "template": "templates/hero_08.png",
+      "source_image": "43_heroes_top.png",
+      "crop_box": [
+        545,
+        662,
+        641,
+        758
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 9,
+      "name": "修女",
+      "rarity": "稀有",
+      "template": "templates/hero_09.png",
+      "source_image": "49_heroes_missing_row.png",
+      "crop_box": [
+        73,
+        441,
+        169,
+        537
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 10,
+      "name": "鬼武者",
+      "rarity": "稀有",
+      "template": "templates/hero_10.png",
+      "source_image": "49_heroes_missing_row.png",
+      "crop_box": [
+        230,
+        441,
+        326,
+        537
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 11,
+      "name": "巨剑企鹅",
+      "rarity": "史诗",
+      "template": "templates/hero_11.png",
+      "source_image": "49_heroes_missing_row.png",
+      "crop_box": [
+        387,
+        441,
+        483,
+        537
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 12,
+      "name": "脉冲装置",
+      "rarity": "史诗",
+      "template": "templates/hero_12.png",
+      "source_image": "49_heroes_missing_row.png",
+      "crop_box": [
+        545,
+        441,
+        641,
+        537
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 13,
+      "name": "演奏家",
+      "rarity": "史诗",
+      "template": "templates/hero_13.png",
+      "source_image": "49_heroes_missing_row.png",
+      "crop_box": [
+        73,
+        658,
+        169,
+        754
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 14,
+      "name": "火枪手",
+      "rarity": "史诗",
+      "template": "templates/hero_14.png",
+      "source_image": "49_heroes_missing_row.png",
+      "crop_box": [
+        230,
+        658,
+        326,
+        754
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 15,
+      "name": "雪鸦投手",
+      "rarity": "史诗",
+      "template": "templates/hero_15.png",
+      "source_image": "49_heroes_missing_row.png",
+      "crop_box": [
+        387,
+        658,
+        483,
+        754
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 16,
+      "name": "毁灭装置",
+      "rarity": "传说",
+      "template": "templates/hero_16.png",
+      "source_image": "49_heroes_missing_row.png",
+      "crop_box": [
+        545,
+        658,
+        641,
+        754
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 17,
+      "name": "牛头战士",
+      "rarity": "传说",
+      "template": "templates/hero_17.png",
+      "source_image": "44_heroes_p1.png",
+      "crop_box": [
+        73,
+        598,
+        169,
+        694
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 18,
+      "name": "风暴魔导",
+      "rarity": "传说",
+      "template": "templates/hero_18.png",
+      "source_image": "44_heroes_p1.png",
+      "crop_box": [
+        230,
+        598,
+        326,
+        694
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 19,
+      "name": "时空炮手",
+      "rarity": "传说",
+      "template": "templates/hero_19.png",
+      "source_image": "44_heroes_p1.png",
+      "crop_box": [
+        387,
+        598,
+        483,
+        694
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 20,
+      "name": "终结者",
+      "rarity": "神话",
+      "template": "templates/hero_20.png",
+      "source_image": "44_heroes_p1.png",
+      "crop_box": [
+        545,
+        598,
+        641,
+        694
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 21,
+      "name": "爆炸咪",
+      "rarity": "神话",
+      "template": "templates/hero_21.png",
+      "source_image": "44_heroes_p1.png",
+      "crop_box": [
+        73,
+        816,
+        169,
+        912
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 22,
+      "name": "闪光",
+      "rarity": "神话",
+      "template": "templates/hero_22.png",
+      "source_image": "44_heroes_p1.png",
+      "crop_box": [
+        230,
+        816,
+        326,
+        912
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 23,
+      "name": "凛冬之心",
+      "rarity": "神话",
+      "template": "templates/hero_23.png",
+      "source_image": "44_heroes_p1.png",
+      "crop_box": [
+        387,
+        816,
+        483,
+        912
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 24,
+      "name": "剑灵",
+      "rarity": "神话",
+      "template": "templates/hero_24.png",
+      "source_image": "44_heroes_p1.png",
+      "crop_box": [
+        545,
+        816,
+        641,
+        912
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 25,
+      "name": "暗影猎手",
+      "rarity": "神话",
+      "template": "templates/hero_25.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        120,
+        847,
+        204,
+        931
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 26,
+      "name": "玄武",
+      "rarity": "神话",
+      "template": "templates/hero_26.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        252,
+        847,
+        336,
+        931
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 27,
+      "name": "巫毒祭祀",
+      "rarity": "神话",
+      "template": "templates/hero_27.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        383,
+        847,
+        467,
+        931
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 28,
+      "name": "狮鹫",
+      "rarity": "神话",
+      "template": "templates/hero_28.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        515,
+        847,
+        599,
+        931
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 29,
+      "name": "绯红之镰",
+      "rarity": "神话",
+      "template": "templates/hero_29.png",
+      "source_image": "44_heroes_p2.png",
+      "crop_box": [
+        73,
+        451,
+        169,
+        547
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 30,
+      "name": "焰影魔龙",
+      "rarity": "神话",
+      "template": "templates/hero_30.png",
+      "source_image": "44_heroes_p2.png",
+      "crop_box": [
+        230,
+        451,
+        326,
+        547
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 31,
+      "name": "投币机械",
+      "rarity": "神话",
+      "template": "templates/hero_31.png",
+      "source_image": "44_heroes_p2.png",
+      "crop_box": [
+        387,
+        451,
+        483,
+        547
+      ],
+      "starred_by_user": true,
+      "locked_in_source": false
+    },
+    {
+      "id": 32,
+      "name": "孙悟空",
+      "rarity": "神话",
+      "template": "templates/hero_32.png",
+      "source_image": "44_heroes_p2.png",
+      "crop_box": [
+        545,
+        451,
+        641,
+        547
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 33,
+      "name": "黛拉",
+      "rarity": "神话",
+      "template": "templates/hero_33.png",
+      "source_image": "44_heroes_p2.png",
+      "crop_box": [
+        73,
+        668,
+        169,
+        764
+      ],
+      "starred_by_user": true,
+      "locked_in_source": false
+    },
+    {
+      "id": 34,
+      "name": "鳄霸",
+      "rarity": "神话",
+      "template": "templates/hero_34.png",
+      "source_image": "44_heroes_p2.png",
+      "crop_box": [
+        230,
+        668,
+        326,
+        764
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 35,
+      "name": "死灵巫祝",
+      "rarity": "神话",
+      "template": "templates/hero_35.png",
+      "source_image": "44_heroes_p2.png",
+      "crop_box": [
+        387,
+        668,
+        483,
+        764
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 36,
+      "name": "荧",
+      "rarity": "神话",
+      "template": "templates/hero_36.png",
+      "source_image": "44_heroes_p2.png",
+      "crop_box": [
+        545,
+        668,
+        641,
+        764
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 37,
+      "name": "以赛",
+      "rarity": "神话",
+      "template": "templates/hero_37.png",
+      "source_image": "44_heroes_p3.png",
+      "crop_box": [
+        73,
+        600,
+        169,
+        696
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 38,
+      "name": "圣使",
+      "rarity": "神话",
+      "template": "templates/hero_38.png",
+      "source_image": "44_heroes_p3.png",
+      "crop_box": [
+        230,
+        600,
+        326,
+        696
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false,
+      "recipe": [
+        {
+          "hero": "巨剑企鹅",
+          "rarity": "史诗",
+          "count": 1
+        },
+        {
+          "hero": "演奏家",
+          "rarity": "史诗",
+          "count": 1
+        },
+        {
+          "hero": "战士",
+          "rarity": "普通",
+          "count": 1
+        },
+        {
+          "hero": "爆破手",
+          "rarity": "普通",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "妖精颂唱者",
+      "rarity": "神话",
+      "template": "templates/hero_39.png",
+      "source_image": "44_heroes_p3.png",
+      "crop_box": [
+        387,
+        600,
+        483,
+        696
+      ],
+      "starred_by_user": true,
+      "locked_in_source": false,
+      "recipe": [
+        {
+          "hero": "雪鸦投手",
+          "rarity": "史诗",
+          "count": 1
+        },
+        {
+          "hero": "游侠",
+          "rarity": "普通",
+          "count": 1
+        },
+        {
+          "hero": "元素灵",
+          "rarity": "普通",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "镜玄",
+      "rarity": "神话",
+      "template": "templates/hero_40.png",
+      "source_image": "44_heroes_p3.png",
+      "crop_box": [
+        545,
+        600,
+        641,
+        696
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false,
+      "recipe": [
+        {
+          "hero": "风暴魔导",
+          "rarity": "传说",
+          "count": 1
+        },
+        {
+          "hero": "浮游炮",
+          "rarity": "稀有",
+          "count": 1
+        },
+        {
+          "hero": "爆破手",
+          "rarity": "普通",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "珑",
+      "rarity": "神话",
+      "template": "templates/hero_41.png",
+      "source_image": "44_heroes_p3.png",
+      "crop_box": [
+        73,
+        816,
+        169,
+        912
+      ],
+      "starred_by_user": true,
+      "locked_in_source": false,
+      "recipe": [
+        {
+          "hero": "牛头战士",
+          "rarity": "传说",
+          "count": 1
+        },
+        {
+          "hero": "弓箭手",
+          "rarity": "稀有",
+          "count": 1
+        },
+        {
+          "hero": "游侠",
+          "rarity": "普通",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "阿瑞斯",
+      "rarity": "不朽",
+      "template": "templates/hero_42.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        120,
+        407,
+        204,
+        491
+      ],
+      "starred_by_user": false,
+      "locked_in_source": true
+    },
+    {
+      "id": 43,
+      "name": "伊格尼斯",
+      "rarity": "不朽",
+      "template": "templates/hero_43.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        252,
+        407,
+        336,
+        491
+      ],
+      "starred_by_user": false,
+      "locked_in_source": true
+    },
+    {
+      "id": 44,
+      "name": "嫦娥",
+      "rarity": "不朽",
+      "template": "templates/hero_44.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        383,
+        407,
+        467,
+        491
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false
+    },
+    {
+      "id": 45,
+      "name": "米迦勒",
+      "rarity": "不朽",
+      "template": "templates/hero_45.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        515,
+        407,
+        599,
+        491
+      ],
+      "starred_by_user": false,
+      "locked_in_source": true
+    },
+    {
+      "id": 46,
+      "name": "斗战胜佛",
+      "rarity": "不朽",
+      "template": "templates/hero_46.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        120,
+        589,
+        204,
+        673
+      ],
+      "starred_by_user": false,
+      "locked_in_source": true
+    },
+    {
+      "id": 47,
+      "name": "维多利亚",
+      "rarity": "不朽",
+      "template": "templates/hero_47.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        252,
+        589,
+        336,
+        673
+      ],
+      "starred_by_user": false,
+      "locked_in_source": true
+    },
+    {
+      "id": 48,
+      "name": "温蒂妮",
+      "rarity": "不朽",
+      "template": "templates/hero_48.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        383,
+        589,
+        467,
+        673
+      ],
+      "starred_by_user": false,
+      "locked_in_source": false,
+      "recipe": [
+        {
+          "hero": "珑",
+          "rarity": "神话",
+          "count": 1
+        },
+        {
+          "hero": "镜玄",
+          "rarity": "神话",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "九月",
+      "rarity": "不朽",
+      "template": "templates/hero_49.png",
+      "source_image": "50_heroes_deck_icon.png",
+      "crop_box": [
+        515,
+        589,
+        599,
+        673
+      ],
+      "starred_by_user": false,
+      "locked_in_source": true
+    }
+  ]
+}

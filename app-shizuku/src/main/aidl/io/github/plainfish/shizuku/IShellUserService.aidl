@@ -10,4 +10,5 @@ interface IShellUserService {
     ParcelFileDescriptor captureScreencapRaw() = 4;
     int holdDown(int x, int y) = 5;
     int holdUp(int x, int y) = 6;
+    int execSwipe(int x1, int y1, int x2, int y2, long durationMs) = 7;
 }

@@ -17,6 +17,7 @@ object FishingPrefs {
     const val NAME = "fishing_prefs"
     const val KEY_TARGET = "target_rounds"
     const val KEY_ALERT = "alert_enabled"
+    const val KEY_MODE = "bot_mode"
 
     fun targetRounds(ctx: Context): Int =
         ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE).getInt(KEY_TARGET, 0).coerceAtLeast(0)
@@ -31,6 +32,16 @@ object FishingPrefs {
     fun setAlertEnabled(ctx: Context, on: Boolean) {
         ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_ALERT, on).apply()
     }
+
+    fun botMode(ctx: Context): String =
+        ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE).getString(KEY_MODE, "fishing") ?: "fishing"
+
+    fun setBotMode(ctx: Context, mode: String) {
+        val m = if (mode == "mainstory") "mainstory" else "fishing"
+        ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putString(KEY_MODE, m).apply()
+    }
+
+    fun isMainStory(ctx: Context): Boolean = botMode(ctx) == "mainstory"
 }
 
 object StopAlert {
