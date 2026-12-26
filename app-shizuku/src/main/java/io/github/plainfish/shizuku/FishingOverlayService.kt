@@ -93,7 +93,7 @@ class FishingOverlayService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
         val n: Notification = NotificationCompat.Builder(this, channelId)
-            .setContentTitle("普通钓鱼·Shizuku")
+            .setContentTitle("快来当领主钓鱼助手·Shizuku")
             .setContentText("悬浮球运行中")
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentIntent(pi)

@@ -297,7 +297,7 @@ class ScreenCaptureService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
         val n: Notification = NotificationCompat.Builder(this, channelId)
-            .setContentTitle("普通钓鱼·无障碍")
+            .setContentTitle("快来当领主钓鱼助手·无障碍")
             .setContentText("高速截屏运行中")
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentIntent(pi)

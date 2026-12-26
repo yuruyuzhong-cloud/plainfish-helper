@@ -151,7 +151,7 @@ class FishingAccessibilityService : AccessibilityService() {
             if (!ScreenCaptureHub.isRunning) {
                 idleText = "未开截屏"
                 setStatus("未开截屏")
-                Toast.makeText(this, "请先打开「普通钓鱼·无障碍」点②开启高速截屏权限", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "请先打开「快来当领主钓鱼助手·无障碍」点②开启高速截屏权限", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
             engine.targetRounds = io.github.plainfish.common.FishingPrefs.targetRounds(this)
