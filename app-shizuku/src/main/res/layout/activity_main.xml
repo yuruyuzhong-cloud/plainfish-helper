@@ -64,7 +64,7 @@
                     android:paddingTop="4dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="4dp"
-                    android:text="v1.6.13 · Shizuku 版"
+                    android:text="v1.6.14 · Shizuku 版"
                     android:textColor="@color/ui_text"
                     android:textSize="11sp" />
 
@@ -505,7 +505,7 @@
                 android:baselineAligned="false"
                 android:orientation="horizontal">
                 <LinearLayout
-                    android:id="@+id/themeOpt_shizuku"
+                    android:id="@+id/themeOpt_green"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -521,12 +521,12 @@
                     <FrameLayout
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:background="@drawable/swatch_shizuku">
+                        android:background="@drawable/swatch_green">
                         <View
                             android:layout_width="12dp"
                             android:layout_height="12dp"
                             android:layout_gravity="center"
-                            android:background="@drawable/swatch_shizuku_dot" />
+                            android:background="@drawable/swatch_green_dot" />
                     </FrameLayout>
                     <LinearLayout
                         android:layout_width="0dp"
@@ -535,16 +535,16 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
                         <TextView
-                            android:id="@+id/themeDesc_shizuku"
+                            android:id="@+id/themeDesc_green"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:singleLine="true"
-                            android:text="清爽靛蓝"
+                            android:text="青绿柔光玻璃"
                             android:textColor="@color/ui_text2"
                             android:textSize="10.5sp" />
                     </LinearLayout>
                     <TextView
-                        android:id="@+id/themeCheck_shizuku"
+                        android:id="@+id/themeCheck_green"
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:layout_marginStart="4dp"

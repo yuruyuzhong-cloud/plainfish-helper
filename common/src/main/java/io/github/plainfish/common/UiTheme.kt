@@ -25,17 +25,17 @@ import android.widget.TextView
  * Only affects looks; fishing / recognition logic does not read this.
  */
 object UiTheme {
-    const val SHIZUKU = "theme_shizuku"
+    const val GREEN = "theme_green"
     const val DARK = "theme_dark"
     const val KEY_THEME = "ui_theme"
-    val ALL = listOf(SHIZUKU, DARK)
+    val ALL = listOf(GREEN, DARK)
 
     private fun prefs(ctx: Context) =
         ctx.getSharedPreferences(FishingPrefs.NAME, Context.MODE_PRIVATE)
 
-    /** Default: the pure-color indigo glass theme on both builds. */
+    /** Default: the pure-color green glass theme on both builds. */
     @Suppress("UNUSED_PARAMETER")
-    fun defaultTheme(ctx: Context): String = SHIZUKU
+    fun defaultTheme(ctx: Context): String = GREEN
 
     fun current(ctx: Context): String {
         val v = prefs(ctx).getString(KEY_THEME, null)
@@ -121,35 +121,35 @@ object UiTheme {
 
     private fun c(s: String) = Color.parseColor(s)
 
-    val shizuku = Palette(
-        id = SHIZUKU, dark = false,
-        bg = c("#D0D8F4"), orb1 = c("#FF3F51B5"), orb2 = c("#FF4080FF"), orb3 = c("#FF60B0FF"),
+    val green = Palette(
+        id = GREEN, dark = false,
+        bg = c("#CDE8DC"), orb1 = c("#FF0F9F6E"), orb2 = c("#FF34D399"), orb3 = c("#FF6EE7B7"),
         railTop = c("#18FFFFFF"), railBottom = c("#0DFFFFFF"), railBorder = c("#80FFFFFF"),
         cardTop = c("#06FFFFFF"), cardBottom = c("#03FFFFFF"),
         cardRimTL = c("#FCFFFFFF"), cardRimMid = c("#66FFFFFF"), cardRimBR = c("#C4FFFFFF"),
         cardSheen = c("#1EFFFFFF"), glow = c("#00000000"),
         tipsTop = c("#08FFFFFF"), tipsBottom = c("#04FFFFFF"),
         tipsRimTL = c("#FAFFFFFF"), tipsRimBR = c("#B8FFFFFF"),
-        primary = c("#3F51B5"), primaryGlassTop = c("#99495CC4"), primaryGlassBottom = c("#8031419E"),
-        pressed = c("#2C3B92"), onPrimary = Color.WHITE,
-        soft = c("#B8E4E8F8"), softText = c("#2E3D96"), accent = c("#5C6BC0"), accentSoft = c("#CCE8ECFA"),
-        text = c("#0B1020"), text2 = c("#3A4560"),
+        primary = c("#0F8A62"), primaryGlassTop = c("#9910A37A"), primaryGlassBottom = c("#800B7A5A"),
+        pressed = c("#0B6B4F"), onPrimary = Color.WHITE,
+        soft = c("#B8D8F0E4"), softText = c("#0F5C45"), accent = c("#2F9E78"), accentSoft = c("#CCE3F6EC"),
+        text = c("#0C1F18"), text2 = c("#35584C"),
         ready = c("#246E5D"), readyBg = c("#99DEF2EC"),
         readyGlassTop = c("#2EDCF3EC"), readyGlassBottom = c("#1CC8E9DD"),
         pend = c("#98602E"), pendBg = c("#99F8EEE2"),
         pendGlassTop = c("#2EFAF0E3"), pendGlassBottom = c("#1CF2E1CC"),
-        divider = c("#3B3F51B5"), inputBg = c("#14FFFFFF"), inputBorder = c("#CCFFFFFF"),
-        navActiveTop = c("#40FFFFFF"), navActiveBottom = c("#1CE8ECFA"),
-        navActiveRimTL = c("#FFFFFFFF"), navActiveRimBR = c("#A63F51B5"), navActiveText = c("#2E3D96"),
-        heroScrim = c("#EEF1FA"),
+        divider = c("#3B0F8A62"), inputBg = c("#14FFFFFF"), inputBorder = c("#CCFFFFFF"),
+        navActiveTop = c("#40FFFFFF"), navActiveBottom = c("#1CE3F6EC"),
+        navActiveRimTL = c("#FFFFFFFF"), navActiveRimBR = c("#A60F8A62"), navActiveText = c("#0F5C45"),
+        heroScrim = c("#EAF6F0"),
         ovFillTop = c("#16FFFFFF"), ovFillBottom = c("#0AFFFFFF"),
         ovRimTL = c("#FCFFFFFF"), ovRimMid = c("#70FFFFFF"), ovRimBR = c("#C0FFFFFF"), ovGlow = c("#00000000"),
-        ovText = c("#171C2D"), ovStats = c("#303F9F"),
+        ovText = c("#10241C"), ovStats = c("#0F6B50"),
         ovBtnTop = c("#26FFFFFF"), ovBtnBottom = c("#14FFFFFF"),
-        ovBtnRimTL = c("#FAFFFFFF"), ovBtnRimBR = c("#B0FFFFFF"), ovBtnText = c("#2E3D96"),
-        ballHaloOuter = c("#283F51B5"), ballHalo = c("#1AFFFFFF"),
+        ovBtnRimTL = c("#FAFFFFFF"), ovBtnRimBR = c("#B0FFFFFF"), ovBtnText = c("#0F5C45"),
+        ballHaloOuter = c("#280F8A62"), ballHalo = c("#1AFFFFFF"),
         ballRingTop = c("#1FFFFFFF"), ballRingBottom = c("#14E4EEF0"),
-        ballRingRimTL = c("#FFFFFFFF"), ballRingRimBR = c("#B83F51B5"),
+        ballRingRimTL = c("#FFFFFFFF"), ballRingRimBR = c("#B80F8A62"),
     )
 
     val dark = Palette(
@@ -185,7 +185,7 @@ object UiTheme {
 
     fun palette(id: String): Palette = when (id) {
         DARK -> dark
-        else -> shizuku
+        else -> green
     }
 
     fun paletteOf(ctx: Context) = palette(current(ctx))
@@ -684,7 +684,7 @@ object UiTheme {
         bindTree(root)
     }
 
-    private val themeKeys = listOf(SHIZUKU to "shizuku", DARK to "dark")
+    private val themeKeys = listOf(GREEN to "green", DARK to "dark")
 
     fun applyThemeOptions(activity: Activity, p: Palette) {
         val ctx: Context = activity
