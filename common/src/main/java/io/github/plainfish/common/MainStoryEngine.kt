@@ -152,6 +152,7 @@ class MainStoryEngine(
         }
 
         val frame = FrameRgb.from(src)
+        coords.calibrate(frame)
         val screen = vision.classify(frame)
 
         when (screen) {
@@ -254,7 +255,8 @@ class MainStoryEngine(
         if (!speedSynced) {
             speedSynced = true
             lastStatus = "切到2倍速"
-            return safeTapRef(62, 1042, 450, lastStatus)
+            val pt = coords.speedTap()
+            return tapPx(pt.first, pt.second, 450, lastStatus)
         }
         val slot = vision.hasShortcutSlot(frame, 1)
         if (slot.first && subCount < 3) {
@@ -362,13 +364,13 @@ class MainStoryEngine(
                 targetHero = null
                 sub = SubOp.MERGE_DISMISS
                 if (mh != null) {
-                    val cxRef = MainStoryCoords.BOARD_COLS_X[mh.col]
-                    val cyRef = MainStoryCoords.BOARD_ROWS_Y[mh.row]
-                    if (vision.hasMergeBtn(frame, cxRef, cyRef)) {
+                    val cell = coords.cellTap(mh.col, mh.row)
+                    if (vision.hasMergeBtn(frame, cell.first, cell.second)) {
                         mergesDone++
                         lastMergeCycle = cycle
                         lastStatus = "合成 " + mh.name
-                        return safeTapRef(cxRef, cyRef + 63, 400, lastStatus)
+                        val by = (cell.second + 63 * coords.sy).toInt().coerceAtMost(frame.height - 1)
+                        return tapPx(cell.first, by, 400, lastStatus)
                     }
                 }
                 return safeTapRef(360, 355, 180, "取消合成")
@@ -382,7 +384,8 @@ class MainStoryEngine(
                 targetHero = null
                 sub = SubOp.SELL_DISMISS
                 if (t != null) {
-                    val found = vision.findSellBtn(frame, MainStoryCoords.BOARD_COLS_X[t.col], MainStoryCoords.BOARD_ROWS_Y[t.row])
+                    val cell = coords.cellTap(t.col, t.row)
+                    val found = vision.findSellBtn(frame, cell.first, cell.second)
                     val btn = found.first
                     if (btn != null) {
                         sellsDone++
@@ -420,21 +423,24 @@ class MainStoryEngine(
         if (mainCarryActive && !speed3Done) {
             speed3Done = true
             lastStatus = "主力成型·3倍速"
-            return safeTapRef(62, 1042, 400, lastStatus)
+            val pt = coords.speedTap()
+            return tapPx(pt.first, pt.second, 400, lastStatus)
         }
 
         // 2. Lord upgrade (tap Lord at (142, 538) first, then check green btn)
         if (lordUpgrades < lordTarget && cycle % 2 == 1) {
             sub = SubOp.LORD_CHECK
             lastStatus = "点领主准备升级"
-            return safeTapRef(142, 538, 300, lastStatus)
+            val pt = coords.cellTap(0, 0)
+            return tapPx(pt.first, pt.second, 300, lastStatus)
         }
 
         // 3. Enhance panel (360, 1215): prob upgrade (602, 1165) or mythic enhance (440, 1165)
         if ((probUpgrades < 22 || carryActive) && cycle % 3 == 0) {
             sub = SubOp.ENHANCE_TAP
             lastStatus = "打开强化面板"
-            return safeTapRef(360, 1215, 350, lastStatus)
+            val pt = coords.enhanceTap()
+            return tapPx(pt.first, pt.second, 350, lastStatus)
         }
 
         // 4. Lucky-coin wish (615, 1140): after Lord target & before main carry
@@ -442,14 +448,16 @@ class MainStoryEngine(
         if (canWish && cycle % 3 == 1) {
             sub = SubOp.WISH_TAP
             lastStatus = "打开祈愿面板"
-            return safeTapRef(615, 1140, 350, lastStatus)
+            val pt = coords.wishTap()
+            return tapPx(pt.first, pt.second, 350, lastStatus)
         }
 
         // 5. Silver summon (360, 1125) when board < 16
         if ((cycle >= 2 || mob > 0.45f || carryActive) && lastBoard.size < 16 && cycle % 2 == 0) {
             silverSummons++
             lastStatus = "银币召唤(" + silverSummons + ")"
-            return safeTapRef(360, 1125, 220, lastStatus)
+            val pt = coords.summonTap()
+            return tapPx(pt.first, pt.second, 220, lastStatus)
         }
 
         // 6. Periodic merge (protect whitelist/mythics and keep >=1 copy of protected recipe ingredients)
@@ -463,7 +471,8 @@ class MainStoryEngine(
                 sub = SubOp.MERGE_CONFIRM
                 targetHero = cand
                 lastStatus = "检查合成 " + cand.name
-                return safeTapRef(MainStoryCoords.BOARD_COLS_X[cand.col], MainStoryCoords.BOARD_ROWS_Y[cand.row], 280, lastStatus)
+                val pt = coords.cellTap(cand.col, cand.row)
+                return tapPx(pt.first, pt.second, 280, lastStatus)
             }
         }
 
@@ -478,7 +487,8 @@ class MainStoryEngine(
             sub = SubOp.SELL_CONFIRM
             targetHero = victim
             lastStatus = "准备贩售 " + victim.name
-            return safeTapRef(MainStoryCoords.BOARD_COLS_X[victim.col], MainStoryCoords.BOARD_ROWS_Y[victim.row], 280, lastStatus)
+            val pt = coords.cellTap(victim.col, victim.row)
+            return tapPx(pt.first, pt.second, 280, lastStatus)
         }
 
         // 8. Reposition inner melee to outer edge
@@ -492,10 +502,10 @@ class MainStoryEngine(
                 lastStatus = "近战外移 " + innerMelee.name
                 return MainStoryStep(
                     action = MainStoryAction.SWIPE,
-                    x = coords.boardX(innerMelee.col),
-                    y = coords.boardY(innerMelee.row),
-                    x2 = coords.boardX(target.first),
-                    y2 = coords.boardY(target.second),
+                    x = coords.cellTap(innerMelee.col, innerMelee.row).first,
+                    y = coords.cellTap(innerMelee.col, innerMelee.row).second,
+                    x2 = coords.cellTap(target.first, target.second).first,
+                    y2 = coords.cellTap(target.first, target.second).second,
                     durationMs = 750,
                     status = lastStatus,
                 )

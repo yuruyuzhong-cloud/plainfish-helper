@@ -13,9 +13,18 @@ class MainStoryVision(private val coords: MainStoryCoords) {
     }
 
     fun hasPauseBtn(frame: FrameRgb): Boolean {
+        if (coords.pauseX >= 0) return true
+        // Fallback for callers that have not calibrated yet: sample the mapped pause icon.
         val r = mapRect(38, 60, 68, 90)
         val m = frame.meanRect(r[0], r[1], r[2], r[3])
         return m[2] > 130f && m[0] < 120f
+    }
+
+    fun hasBattleControls(): Boolean {
+        val bottom = (if (coords.speedX >= 0) 1 else 0) +
+            (if (coords.enhanceX >= 0) 1 else 0) +
+            (if (coords.wishX >= 0) 1 else 0)
+        return coords.pauseX >= 0 || bottom >= 2
     }
 
     /** Detect the 「快速开始」 orange/gold button at (465, 1020) on the main-story battle lobby. */
@@ -80,8 +89,7 @@ class MainStoryVision(private val coords: MainStoryCoords) {
     }
 
     /** Detect the brown/gold 「合成」 button centred ~63px below a tapped hero tile. */
-    fun hasMergeBtn(frame: FrameRgb, cxRef: Int, cyRef: Int): Boolean {
-        val cx = coords.x(cxRef); val cy = coords.y(cyRef)
+    fun hasMergeBtn(frame: FrameRgb, cx: Int, cy: Int): Boolean {
         val by = (cy + 63 * coords.sy).toInt().coerceAtMost(frame.height - 1)
         val x1 = (cx - 46 * coords.sx).toInt().coerceAtLeast(0)
         val x2 = (cx + 46 * coords.sx).toInt().coerceAtMost(frame.width)
@@ -94,8 +102,7 @@ class MainStoryVision(private val coords: MainStoryCoords) {
         return warm > 0.28f && white > 0.03f
     }
 
-    fun findSellBtn(frame: FrameRgb, cxRef: Int, cyRef: Int): Pair<IntArray?, Float> {
-        val cx = coords.x(cxRef); val cy = coords.y(cyRef)
+    fun findSellBtn(frame: FrameRgb, cx: Int, cy: Int): Pair<IntArray?, Float> {
         var bestScore = -1f
         var best: IntArray? = null
         var dy = (-112 * coords.sy).toInt()
@@ -134,7 +141,7 @@ class MainStoryVision(private val coords: MainStoryCoords) {
     }
 
     fun classify(frame: FrameRgb): Screen {
-        if (hasPauseBtn(frame)) return Screen.IN_BATTLE
+        if (hasBattleControls() || hasPauseBtn(frame)) return Screen.IN_BATTLE
         if (isBossPicker(frame)) return Screen.BOSS_PICKER
         if (isBattleEnd(frame)) return Screen.BATTLE_END
         if (isMythicPanelOpen(frame)) return Screen.MYTHIC_PANEL
