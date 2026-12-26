@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">快来当领主钓鱼助手</string>
+    <string name="repo_link"><u>GitHub 开源仓库：yuruyuzhong-cloud/plainfish-helper ↗</u></string>
+    <string name="repo_url">https://github.com/yuruyuzhong-cloud/plainfish-helper</string>
 </resources>

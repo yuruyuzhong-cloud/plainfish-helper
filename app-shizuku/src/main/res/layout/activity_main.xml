@@ -64,7 +64,7 @@
                     android:paddingTop="4dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="4dp"
-                    android:text="v1.6.10 · Shizuku 版"
+                    android:text="v1.6.11 · Shizuku 版"
                     android:textColor="@color/ui_text"
                     android:textSize="11sp" />
 
@@ -721,6 +721,23 @@
                 android:text="仅用于普通海港钓鱼 · 适配多分辨率"
                 android:textColor="@color/ui_text2"
                 android:textSize="11.5sp" />
+                <TextView
+                    android:id="@+id/linkRepo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="6dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingStart="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="4dp"
+                    android:tag="repo_link"
+                    android:text="@string/repo_link"
+                    android:textColor="@color/ui_text2"
+                    android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

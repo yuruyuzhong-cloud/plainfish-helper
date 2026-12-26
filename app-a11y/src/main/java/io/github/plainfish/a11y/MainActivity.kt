@@ -5,6 +5,7 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
@@ -198,6 +199,7 @@ class MainActivity : AppCompatActivity() {
     private var navSection = "prep"
 
     private fun setupAppearance() {
+        bindRepoLinks()
         io.github.plainfish.common.UiTheme.bindThemeOptions(this) {
             refresh()
         }
@@ -226,5 +228,45 @@ class MainActivity : AppCompatActivity() {
     private fun applyAppearance() {
         io.github.plainfish.common.UiTheme.applyMain(this, chipReadyState, overallReadyState)
         showSection()
+        styleRepoLinks()
+    }
+
+    // v1.6.11: clickable GitHub repository link (guide card bottom + tablet sidebar bottom)
+    private val repoLinkIds = listOf("linkRepo", "linkRepoGuide", "linkRepoRail")
+
+    private fun bindRepoLinks() {
+        for (name in repoLinkIds) {
+            val id = resources.getIdentifier(name, "id", packageName)
+            if (id == 0) continue
+            findViewById<android.view.View>(id)?.setOnClickListener { openRepoLink() }
+        }
+    }
+
+    private fun openRepoLink() {
+        val url = getString(R.string.repo_url)
+        val opened = runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.isSuccess
+        if (!opened) {
+            runCatching {
+                val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("GitHub", url))
+            }
+            Toast.makeText(this, "未找到可用的浏览器，仓库地址已复制：$url", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun styleRepoLinks() {
+        val p = io.github.plainfish.common.UiTheme.paletteOf(this)
+        val color = if (p.dark) p.accent else p.primary
+        for (name in repoLinkIds) {
+            val id = resources.getIdentifier(name, "id", packageName)
+            if (id == 0) continue
+            findViewById<TextView>(id)?.apply {
+                setTextColor(color)
+                paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+            }
+        }
     }
 }
+
