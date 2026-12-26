@@ -215,7 +215,7 @@
             android:layout_height="48dp"
             android:layout_gravity="center"
             android:src="@mipmap/ic_launcher_round"
-            android:scaleType="fitCenter"
+            android:scaleType="centerCrop"
             android:importantForAccessibility="no" />
     </FrameLayout>
 </LinearLayout>

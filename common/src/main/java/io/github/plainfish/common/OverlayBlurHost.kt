@@ -98,8 +98,9 @@ class OverlayBlurHost(
         try {
             val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             val cross = wm.isCrossWindowBlurEnabled
-            w.setBackgroundBlurRadius(blurRadiusPx)
-            blurApplied = true
+            // v1.6.15: simple Mica panel. Do not blur behind the floating window.
+            w.setBackgroundBlurRadius(0)
+            blurApplied = false
             Log.i(TAG, "Window.setBackgroundBlurRadius(" + blurRadiusPx + ") ok, crossWindowBlurEnabled=" + cross +
                 " decor=" + w.decorView.javaClass.name + " win=" + w.attributes.width + "x" + w.attributes.height)
         } catch (t: Throwable) {
@@ -126,7 +127,7 @@ class OverlayBlurHost(
         try {
             w.setBackgroundDrawable(roundedBackground(corner))
             // Re-apply so DecorView recomputes the blur corner radius from the new outline.
-            if (blurApplied && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) w.setBackgroundBlurRadius(blurRadiusPx)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) w.setBackgroundBlurRadius(0)
             Log.i(TAG, "blur corner=" + corner + " expanded=" + isExpanded + " content=" + content.width + "x" + content.height +
                 " decor=" + w.decorView.width + "x" + w.decorView.height)
         } catch (t: Throwable) {

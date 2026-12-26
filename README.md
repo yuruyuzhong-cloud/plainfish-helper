@@ -16,8 +16,8 @@
 
 | 版本 | 安装包 | 工作方式 | 适合谁 | 最低系统 |
 | --- | --- | --- | --- | --- |
-| **无障碍版** | `快来当领主钓鱼助手-无障碍版-v1.6.14.apk` | 系统无障碍服务 + 屏幕截取授权 | 不想额外安装 Shizuku 的用户 | Android 11 |
-| **Shizuku 版** | `快来当领主钓鱼助手-Shizuku版-v1.6.14.apk` | 通过 [Shizuku](https://shizuku.rikka.app/) 执行点击 | 已经在用 Shizuku、或不想开启无障碍的用户 | Android 9 |
+| **无障碍版** | `快来当领主钓鱼助手-无障碍版-v1.6.15.apk` | 系统无障碍服务 + 屏幕截取授权 | 不想额外安装 Shizuku 的用户 | Android 11 |
+| **Shizuku 版** | `快来当领主钓鱼助手-Shizuku版-v1.6.15.apk` | 通过 [Shizuku](https://shizuku.rikka.app/) 执行点击 | 已经在用 Shizuku、或不想开启无障碍的用户 | Android 9 |
 
 两个版本的钓鱼功能和界面一致，共用 `common` 模块。
 

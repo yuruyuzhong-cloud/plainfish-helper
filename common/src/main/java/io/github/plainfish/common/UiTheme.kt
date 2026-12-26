@@ -6,6 +6,8 @@ import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Outline
+import android.view.ViewOutlineProvider
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
@@ -403,8 +405,8 @@ object UiTheme {
     fun overlayPanel(ctx: Context, p: Palette): SoftGlassDrawable =
         SoftGlassDrawable(
             ctx = ctx,
-            fillTop = p.ovFillTop,
-            fillBottom = p.ovFillBottom,
+            fillTop = if (p.dark) withAlpha(c("#1C2433"), 0xD6) else withAlpha(lighten(p.bg, 0.82f), 0xD1),
+            fillBottom = if (p.dark) withAlpha(c("#141A26"), 0xC7) else withAlpha(lighten(p.bg, 0.68f), 0xC2),
             rimTopLeft = p.ovRimTL,
             rimMid = p.ovRimMid,
             rimBottomRight = p.ovRimBR,
@@ -413,8 +415,8 @@ object UiTheme {
             radiusDp = 22f,
             strokeDp = 1.30f,
             glowPadDp = 0f,
-            luminosityColor = if (p.dark) c("#1A080D18") else c("#120A1216"),
-            acrylicNoiseAlpha = 5,
+            luminosityColor = Color.TRANSPARENT,
+            acrylicNoiseAlpha = 0,
         )
 
     fun ballRing(ctx: Context, p: Palette): Drawable {
@@ -802,15 +804,32 @@ object UiTheme {
         v("expandedBar")?.let { bar ->
             bar.background = panel
             bar.elevation = 0f
-            bar.outlineProvider = null
-            bar.clipToOutline = false
-            // v1.6.9: live game blur comes from OverlayBlurHost Window.setBackgroundBlurRadius (Thin Acrylic base).
+            val radius = 22f * ctx.resources.displayMetrics.density
+            bar.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, radius)
+                }
+            }
+            bar.clipToOutline = true
+            // v1.6.15: expanded panel is simple Mica; no system window blur.
             SoftGlassBlur.unbind(bar)
+        }
+        val ovalClip = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setOval(0, 0, view.width, view.height)
+            }
         }
         v("collapsedPill")?.apply {
             background = ballRing(ctx, p)
             elevation = 0f
-            outlineProvider = null
+            outlineProvider = ovalClip
+            clipToOutline = true
+            (this as? ViewGroup)?.clipChildren = true
+        }
+        (v("ballIcon") as? ImageView)?.apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            outlineProvider = ovalClip
+            clipToOutline = true
         }
         (v("overlayStatus") as? TextView)?.apply {
             setTextColor(p.ovText)
@@ -834,7 +853,9 @@ object UiTheme {
             val b = v(n) as? Button ?: continue
             b.backgroundTintList = null
             val glass = glassPill(
-                ctx, p.ovBtnTop, p.ovBtnBottom,
+                ctx,
+                if (p.dark) c("#E62A364F") else c("#E6FFFFFF"),
+                if (p.dark) c("#D61F293D") else withAlpha(lighten(p.bg, 0.75f), 0xD6),
                 p.ovBtnRimTL, btnMid, p.ovBtnRimBR, btnSheen,
                 radiusDp = 14f, strokeDp = 1.05f,
             )
