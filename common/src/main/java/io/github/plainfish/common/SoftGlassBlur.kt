@@ -79,11 +79,14 @@ object SoftGlassBlur {
         enableActivityBlur(activity.window, radiusPx)
 
     fun bind(view: View, drawable: SoftGlassDrawable, root: View, radiusDp: Float = 24f) {
+        // v1.6.12: main-screen glass no longer snapshots the view tree on pre-draw.
+        // The frosted backdrop is pre-rendered once and sliced by SoftGlassDrawable.
         val existing = view.getTag(TAG_BINDER) as? Binder
         existing?.detach()
-        val binder = Binder(view, drawable, root, radiusDp)
-        view.setTag(TAG_BINDER, binder)
-        binder.attach()
+        view.setTag(TAG_BINDER, null)
+        val anchor = root.findViewById<View>(root.resources.getIdentifier("mainScroll", "id", root.context.packageName)) ?: root
+        drawable.attachPrerendered(view, anchor)
+        PrerenderedGlass.watch(view)
     }
 
     fun unbind(view: View) {

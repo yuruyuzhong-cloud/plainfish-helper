@@ -64,7 +64,7 @@
                     android:paddingTop="4dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="4dp"
-                    android:text="v1.6.11 · 无障碍版"
+                    android:text="v1.6.12 · 无障碍版"
                     android:textColor="@color/ui_text"
                     android:textSize="11sp" />
 

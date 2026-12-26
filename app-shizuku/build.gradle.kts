@@ -9,8 +9,8 @@ android {
         applicationId = "io.github.plainfish.shizuku"
         minSdk = 28
         targetSdk = 34
-        versionCode = 23
-        versionName = "1.6.11"
+        versionCode = 24
+        versionName = "1.6.12"
     }
     buildTypes {
         release {

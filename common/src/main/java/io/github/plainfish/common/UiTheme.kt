@@ -442,7 +442,7 @@ object UiTheme {
 
         activity.window.navigationBarColor = p.bg
         activity.window.statusBarColor = Color.TRANSPARENT
-        SoftGlassBlur.enableActivityBlur(activity, 48)
+        // v1.6.12: do not blur the activity window; the fixed backdrop stays crisp.
         androidx.core.view.WindowInsetsControllerCompat(activity.window, activity.window.decorView).apply {
             isAppearanceLightStatusBars = !p.dark
             isAppearanceLightNavigationBars = !p.dark
@@ -554,6 +554,19 @@ object UiTheme {
             it.wallpaper = wall
         }
         root.background = backdrop
+        val glassAnchor = activity.findViewById<View>(id(ctx, "mainScroll")) ?: root
+        PrerenderedGlass.request(
+            anchor = glassAnchor,
+            themeId = p.id,
+            wallpaper = wall,
+            base = p.bg,
+            orb1 = p.orb1,
+            orb2 = p.orb2,
+            orb3 = p.orb3,
+            dark = p.dark,
+            luminosity = if (p.dark) c("#18080D18") else c("#100A1416"),
+            noiseAlpha = 5,
+        )
         activity.findViewById<View>(id(ctx, "mainScroll"))?.background =
             AmbientGlassBackdrop(p.bg, p.orb1, p.orb2, p.orb3, blurRadiusDp = 0f).also {
                 it.setDensity(density)

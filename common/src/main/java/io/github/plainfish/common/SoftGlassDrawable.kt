@@ -53,7 +53,7 @@ class SoftGlassDrawable(
 
     companion object {
         // Shared 64x64 deterministic monochrome micro-grain tile for Acrylic texture.
-        private val noiseShader: BitmapShader by lazy {
+        internal val noiseShader: BitmapShader by lazy {
             val size = 64
             val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val pixels = IntArray(size * size)
@@ -69,6 +69,8 @@ class SoftGlassDrawable(
             bmp.setPixels(pixels, 0, size, 0, 0, size, size)
             BitmapShader(bmp, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
         }
+
+        internal fun sharedNoise(): BitmapShader = noiseShader
     }
 
     private val density = ctx.resources.displayMetrics.density
@@ -101,6 +103,21 @@ class SoftGlassDrawable(
     private val clipPath = Path()
     private var lastW = -1
     private var lastH = -1
+
+    /** v1.6.12: when true, sample the shared pre-rendered glass instead of a per-view snapshot. */
+    var usePrerendered: Boolean = false
+    private var hostRef: java.lang.ref.WeakReference<android.view.View>? = null
+    private var anchorRef: java.lang.ref.WeakReference<android.view.View>? = null
+    private val hostLoc = IntArray(2)
+    private val anchorLoc = IntArray(2)
+    private val srcRect = Rect()
+    private val sliceDst = RectF()
+
+    fun attachPrerendered(host: android.view.View, anchor: android.view.View) {
+        usePrerendered = true
+        hostRef = java.lang.ref.WeakReference(host)
+        anchorRef = java.lang.ref.WeakReference(anchor)
+    }
 
     @Volatile
     var blurredBackdrop: Bitmap? = null
@@ -201,15 +218,52 @@ class SoftGlassDrawable(
         canvas.clipPath(clipPath)
 
         // --- Layer 1: Acrylic / Mica Base ---
-        // 1a. Blurred backdrop (in-app snapshot; overlay uses Window.setBackgroundBlurRadius)
-        blurredBackdrop?.let { bmp ->
-            if (!bmp.isRecycled) {
-                canvas.drawBitmap(bmp, null, bodyRect, blurPaint)
+        // 1a. Pre-rendered frosted backdrop slice (main screen), or legacy snapshot / overlay window blur.
+        var drewPrerendered = false
+        if (usePrerendered) {
+            val bmp = PrerenderedGlass.glass
+            val host = hostRef?.get()
+            val anchor = anchorRef?.get() ?: PrerenderedGlass.anchor()
+            if (bmp != null && !bmp.isRecycled && host != null && anchor != null && anchor.width > 0 && anchor.height > 0) {
+                host.getLocationInWindow(hostLoc)
+                anchor.getLocationInWindow(anchorLoc)
+                val left = (hostLoc[0] - anchorLoc[0]).toFloat()
+                val top = (hostLoc[1] - anchorLoc[1]).toFloat()
+                val sx = bmp.width.toFloat() / anchor.width.toFloat()
+                val sy = bmp.height.toFloat() / anchor.height.toFloat()
+                val srcL = left * sx
+                val srcT = top * sy
+                val srcR = (left + host.width) * sx
+                val srcB = (top + host.height) * sy
+                val cl = srcL.coerceAtLeast(0f)
+                val ct = srcT.coerceAtLeast(0f)
+                val cr = srcR.coerceAtMost(bmp.width.toFloat())
+                val cb = srcB.coerceAtMost(bmp.height.toFloat())
+                if (cr > cl && cb > ct && srcR > srcL && srcB > srcT) {
+                    srcRect.set(cl.toInt(), ct.toInt(), cr.toInt().coerceAtLeast(cl.toInt() + 1), cb.toInt().coerceAtLeast(ct.toInt() + 1))
+                    // Keep the slice aligned when the card is partly outside the viewport,
+                    // so an edge card is not stretched by clamping the source rect.
+                    sliceDst.set(
+                        bodyRect.left + (cl - srcL) / (srcR - srcL) * bodyRect.width(),
+                        bodyRect.top + (ct - srcT) / (srcB - srcT) * bodyRect.height(),
+                        bodyRect.left + (cr - srcL) / (srcR - srcL) * bodyRect.width(),
+                        bodyRect.top + (cb - srcT) / (srcB - srcT) * bodyRect.height(),
+                    )
+                    canvas.drawBitmap(bmp, srcRect, sliceDst, blurPaint)
+                    drewPrerendered = true
+                }
+            }
+        } else {
+            blurredBackdrop?.let { bmp ->
+                if (!bmp.isRecycled) {
+                    canvas.drawBitmap(bmp, null, bodyRect, blurPaint)
+                }
             }
         }
 
         // 1b. Optional luminosity-balancing veil (DeskBox Thin Acrylic / Mica separation)
-        if (Color.alpha(luminosityColor) > 0) {
+        // Baked into the pre-rendered bitmap, so skip it when that slice was drawn.
+        if (!drewPrerendered && Color.alpha(luminosityColor) > 0) {
             if (isOval) {
                 canvas.drawOval(bodyRect, luminosityPaint)
             } else {
@@ -224,8 +278,8 @@ class SoftGlassDrawable(
             canvas.drawRoundRect(bodyRect, r, r, fillPaint)
         }
 
-        // 1d. Ultra-subtle Acrylic micro-grain noise
-        if (acrylicNoiseAlpha > 0) {
+        // 1d. Ultra-subtle Acrylic micro-grain noise (baked into the pre-rendered slice)
+        if (!drewPrerendered && acrylicNoiseAlpha > 0) {
             if (isOval) {
                 canvas.drawOval(bodyRect, noisePaint)
             } else {
@@ -311,6 +365,8 @@ class AmbientGlassBackdrop(
     private val bandPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var lastW = -1
     private var lastH = -1
+    private val wallSrc = Rect()
+    private val wallDst = Rect()
 
     /** Optional hero/banner artwork drawn under the orbs so glass has recognizable content to frost. */
     var wallpaper: Bitmap? = null
@@ -372,12 +428,31 @@ class AmbientGlassBackdrop(
         canvas.drawRect(b, basePaint)
         val hasWall = wallpaper != null && wallpaper?.isRecycled == false
         wallpaper?.let { bmp ->
-            if (!bmp.isRecycled) {
-                val src = android.graphics.Rect(0, 0, bmp.width, bmp.height)
+            if (!bmp.isRecycled && bmp.width > 0 && bmp.height > 0) {
                 val darkBase = Color.red(baseColor) + Color.green(baseColor) + Color.blue(baseColor) < 120
                 // Keep wallpaper rich and crisp on light themes; dark theme stays deep obsidian.
                 wallpaperPaint.alpha = if (darkBase) 115 else 255
-                canvas.drawBitmap(bmp, src, b, wallpaperPaint)
+                // v1.6.12: aspect-preserving top-centered crop. Never stretch (fitXY) a
+                // landscape wallpaper into a tall portrait viewport.
+                val vw = b.width().toFloat()
+                val vh = b.height().toFloat()
+                val scale = maxOf(vw / bmp.width.toFloat(), vh / bmp.height.toFloat())
+                val srcW = (vw / scale).coerceAtMost(bmp.width.toFloat())
+                val srcH = (vh / scale).coerceAtMost(bmp.height.toFloat())
+                // Portrait phones crop the sides. The personal artwork places the character
+                // on the right, so a portrait crop is biased right (still aspect-preserving,
+                // top-aligned). Landscape / tablet stays horizontally centered.
+                val bias = if (vh > vw * 1.15f) 0.72f else 0.5f
+                val srcLeft = ((bmp.width - srcW) * bias).coerceAtLeast(0f)
+                val srcTop = 0f
+                wallSrc.set(
+                    srcLeft.toInt(),
+                    srcTop.toInt(),
+                    (srcLeft + srcW).toInt().coerceAtMost(bmp.width),
+                    (srcTop + srcH).toInt().coerceAtMost(bmp.height),
+                )
+                wallDst.set(b)
+                canvas.drawBitmap(bmp, wallSrc, wallDst, wallpaperPaint)
             }
         }
         // v1.6.9: when wallpaper is present, keep orbs ultra-subtle so they never wash out
