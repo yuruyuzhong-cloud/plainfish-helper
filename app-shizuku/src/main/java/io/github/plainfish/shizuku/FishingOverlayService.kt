@@ -71,12 +71,7 @@ class FishingOverlayService : Service() {
                 view.post { io.github.plainfish.common.UiTheme.applyOverlay(view) }
             }
             if (key == null || key == FishingPrefs.KEY_MODE) {
-                view.post {
-                    val main = FishingPrefs.isMainStory(this)
-                    useMainStory = main
-                    view.findViewById<Button>(R.id.btnModeFish)?.alpha = if (main) 0.45f else 1f
-                    view.findViewById<Button>(R.id.btnModeMain)?.alpha = if (main) 1f else 0.45f
-                }
+                view.post { applyModeChrome(view) }
             }
         }
         themeListener = l
@@ -183,10 +178,7 @@ class FishingOverlayService : Service() {
         chrome = chromeRef
 
         fun refreshModeButtons() {
-            val main = FishingPrefs.isMainStory(this)
-            useMainStory = main
-            view.findViewById<Button>(R.id.btnModeFish).alpha = if (main) 0.45f else 1f
-            view.findViewById<Button>(R.id.btnModeMain).alpha = if (main) 1f else 0.45f
+            applyModeChrome(view)
         }
         refreshModeButtons()
         view.findViewById<Button>(R.id.btnModeFish).setOnClickListener {
@@ -206,7 +198,7 @@ class FishingOverlayService : Service() {
             FishingPrefs.setBotMode(this, "mainstory")
             refreshModeButtons()
             setStatus("模式:主线(试验)")
-            Toast.makeText(this, "主线为试验性功能，建议配置较高的设备使用", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "主线为试验性功能，建议配置较高时使用", Toast.LENGTH_LONG).show()
         }
         view.findViewById<Button>(R.id.btnStart).setOnClickListener {
             if (!ShizukuGate.permissionGranted()) {
@@ -272,6 +264,32 @@ class FishingOverlayService : Service() {
         overlayHost = null
         overlay = null
         chrome = null
+    }
+
+
+    /** Keep mode chips and fishing-only overlay controls in sync with KEY_MODE. */
+    private fun applyModeChrome(view: android.view.View) {
+        val main = FishingPrefs.isMainStory(this)
+        useMainStory = main
+        view.findViewById<Button>(R.id.btnModeFish)?.alpha = if (main) 0.45f else 1f
+        view.findViewById<Button>(R.id.btnModeMain)?.alpha = if (main) 1f else 0.45f
+        val fishOnly = if (main) android.view.View.GONE else android.view.View.VISIBLE
+        view.findViewById<android.view.View>(R.id.overlayStats)?.visibility = fishOnly
+        view.findViewById<android.view.View>(R.id.btnTarget)?.visibility = fishOnly
+        if (main) {
+            view.findViewById<android.view.View>(R.id.targetPanel)?.visibility = android.view.View.GONE
+        } else if (::engine.isInitialized) {
+            val stats = view.findViewById<android.widget.TextView>(R.id.overlayStats)
+            if (stats != null && (stats.text?.toString()?.startsWith("已钓") != true)) {
+                stats.text = "已钓 " + engine.rounds
+            }
+            val targetBtn = view.findViewById<Button>(R.id.btnTarget)
+            if (targetBtn != null) {
+                targetBtn.text = io.github.plainfish.common.TargetOverlay.label(
+                    io.github.plainfish.common.FishingPrefs.targetRounds(this)
+                )
+            }
+        }
     }
 
     private fun setStatus(s: String) {
