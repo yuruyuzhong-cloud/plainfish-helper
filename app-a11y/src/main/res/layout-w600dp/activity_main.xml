@@ -48,7 +48,7 @@
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
-            android:text="v1.6.15 · 无障碍版"
+            android:text="v2.0.0 · 无障碍版"
             android:textColor="@color/ui_text"
             android:textSize="11sp" />
 
@@ -278,7 +278,7 @@
                     android:paddingTop="4dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="4dp"
-                    android:text="v1.6.15 · 无障碍版"
+                    android:text="v2.0.0 · 无障碍版"
                     android:textColor="@color/ui_text"
                     android:textSize="11sp" />
 

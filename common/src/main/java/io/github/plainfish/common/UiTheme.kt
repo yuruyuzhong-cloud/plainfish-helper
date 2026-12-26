@@ -820,11 +820,20 @@ object UiTheme {
             }
         }
         v("collapsedPill")?.apply {
-            background = ballRing(ctx, p)
+            // v2.0.0: icon is full-bleed and fills the circle. Do not put a white ring
+            // behind it; draw only a thin stroke on the same circular edge.
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+            val stroke = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Color.TRANSPARENT)
+                setStroke((1.2f * ctx.resources.displayMetrics.density).toInt().coerceAtLeast(1), if (p.dark) c("#99FFFFFF") else c("#CCFFFFFF"))
+            }
+            foreground = stroke
             elevation = 0f
             outlineProvider = ovalClip
             clipToOutline = true
             (this as? ViewGroup)?.clipChildren = true
+            setPadding(0, 0, 0, 0)
         }
         (v("ballIcon") as? ImageView)?.apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
