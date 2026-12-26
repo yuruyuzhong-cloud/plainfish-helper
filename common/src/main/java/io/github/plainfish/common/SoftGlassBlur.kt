@@ -84,9 +84,8 @@ object SoftGlassBlur {
         val existing = view.getTag(TAG_BINDER) as? Binder
         existing?.detach()
         view.setTag(TAG_BINDER, null)
-        val anchor = root.findViewById<View>(root.resources.getIdentifier("mainScroll", "id", root.context.packageName)) ?: root
-        drawable.attachPrerendered(view, anchor)
-        PrerenderedGlass.watch(view)
+        // v1.6.13: simple Mica. Do not blit any backdrop slice into scrolling cards.
+        drawable.clearPrerendered()
     }
 
     fun unbind(view: View) {

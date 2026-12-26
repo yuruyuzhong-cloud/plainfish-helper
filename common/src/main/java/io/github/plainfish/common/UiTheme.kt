@@ -233,12 +233,31 @@ object UiTheme {
             if (stroke != null) setStroke(strokePx.coerceAtLeast(1), stroke)
         }
 
-    /** v1.6.9 Two-layer Mica/Acrylic base + Liquid Glass top card. */
-    fun glassCard(ctx: Context, p: Palette, tips: Boolean = false): SoftGlassDrawable =
-        SoftGlassDrawable(
+    private fun withAlpha(color: Int, alpha: Int) = (color and 0x00FFFFFF) or ((alpha and 0xFF) shl 24)
+
+    private fun lighten(color: Int, towardWhite: Float): Int {
+        fun ch(shift: Int): Int {
+            val v = (color shr shift) and 0xFF
+            return (v + ((255 - v) * towardWhite)).toInt().coerceIn(0, 255)
+        }
+        return (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+    }
+
+    /** v1.6.13 simple Mica: translucent tinted fill, no backdrop bitmap. */
+    fun glassCard(ctx: Context, p: Palette, tips: Boolean = false): SoftGlassDrawable {
+        val fillTop: Int
+        val fillBottom: Int
+        if (p.dark) {
+            fillTop = withAlpha(c("#1C2433"), 0xC2)
+            fillBottom = withAlpha(c("#141A26"), 0xB0)
+        } else {
+            fillTop = withAlpha(lighten(p.bg, 0.78f), 0xB8)
+            fillBottom = withAlpha(lighten(p.bg, 0.62f), 0xA8)
+        }
+        return SoftGlassDrawable(
             ctx = ctx,
-            fillTop = if (tips) p.tipsTop else p.cardTop,
-            fillBottom = if (tips) p.tipsBottom else p.cardBottom,
+            fillTop = fillTop,
+            fillBottom = fillBottom,
             rimTopLeft = if (tips) p.tipsRimTL else p.cardRimTL,
             rimMid = p.cardRimMid,
             rimBottomRight = if (tips) p.tipsRimBR else p.cardRimBR,
@@ -247,9 +266,10 @@ object UiTheme {
             radiusDp = 22f,
             strokeDp = 1.25f,
             glowPadDp = 0f,
-            luminosityColor = if (p.dark) c("#18080D18") else c("#100A1416"),
-            acrylicNoiseAlpha = 5,
+            luminosityColor = Color.TRANSPARENT,
+            acrylicNoiseAlpha = 0,
         )
+    }
 
     /** Global Soft-Glow Glass pill (badges, status pills, action buttons, nav pills). */
     fun glassPill(
@@ -298,7 +318,9 @@ object UiTheme {
         val rimBR = if (p.dark) c("#5C6EE7B7") else c("#903E7C6B")
         val sheen = if (p.dark) c("#24FFFFFF") else c("#55FFFFFF")
         val glass = glassPill(
-            ctx, p.readyGlassTop, p.readyGlassBottom,
+            ctx,
+            if (p.dark) c("#B810B981") else c("#C8E5F6EF"),
+            if (p.dark) c("#A0059669") else c("#B4D7EFE4"),
             rimTL, rimMid, rimBR, sheen, radiusDp = radiusDp, strokeDp = 1.05f,
         )
         return ripple(ctx, glass, radiusDp, (p.ready and 0x00FFFFFF) or 0x33000000)
@@ -307,8 +329,8 @@ object UiTheme {
     /** Translucent frosted secondary/outline glass button (e.g. 停止录屏, 打开 Shizuku). */
     fun glassSoftButton(ctx: Context, p: Palette, radiusDp: Float = 14f): Drawable {
         // v1.6.6: was #B8FFFFFF/#8CEAF2F2 — an opaque white pill. Thin tint now.
-        val top = if (p.dark) c("#4024314A") else c("#2EFFFFFF")
-        val bot = if (p.dark) c("#2E1A2438") else c("#14FFFFFF")
+        val top = if (p.dark) c("#C224314A") else c("#C8FFFFFF")
+        val bot = if (p.dark) c("#B01A2438") else c("#B4FFFFFF")
         val rimTL = if (p.dark) c("#7A93C5FD") else c("#F0FFFFFF")
         val rimMid = if (p.dark) c("#24FFFFFF") else c("#50FFFFFF")
         val rimBR = if (p.dark) c("#4593C5FD") else c("#90FFFFFF")
@@ -337,8 +359,16 @@ object UiTheme {
 
     /** Frosted glass status pill (还差 2 项权限 / 全部就绪). */
     fun glassStatusPill(ctx: Context, p: Palette, ready: Boolean): Drawable {
-        val top = if (ready) p.readyGlassTop else p.pendGlassTop
-        val bot = if (ready) p.readyGlassBottom else p.pendGlassBottom
+        val top = if (ready) {
+            if (p.dark) c("#B810B981") else c("#D6E5F6EF")
+        } else {
+            if (p.dark) c("#B8D97706") else c("#D6FBF1E4")
+        }
+        val bot = if (ready) {
+            if (p.dark) c("#A0059669") else c("#C4D7EFE4")
+        } else {
+            if (p.dark) c("#A0B45309") else c("#C4F6E6D2")
+        }
         val col = if (ready) p.ready else p.pend
         val rimTL = if (p.dark) ((col and 0x00FFFFFF) or 0x99000000.toInt()) else c("#F5FFFFFF")
         val rimMid = if (p.dark) c("#26FFFFFF") else c("#60FFFFFF")
@@ -493,8 +523,8 @@ object UiTheme {
                 "glass_input" -> {
                     val d = SoftGlassDrawable(
                         ctx = ctx,
-                        fillTop = p.inputBg,
-                        fillBottom = p.inputBg,
+                        fillTop = if (p.dark) withAlpha(c("#243044"), 0xCC) else withAlpha(c("#FFFFFF"), 0xD6),
+                        fillBottom = if (p.dark) withAlpha(c("#1A2436"), 0xBE) else withAlpha(lighten(p.bg, 0.85f), 0xC4),
                         rimTopLeft = p.inputBorder,
                         rimMid = if (p.dark) c("#24FFFFFF") else c("#60FFFFFF"),
                         rimBottomRight = p.inputBorder,
@@ -554,19 +584,7 @@ object UiTheme {
             it.wallpaper = wall
         }
         root.background = backdrop
-        val glassAnchor = activity.findViewById<View>(id(ctx, "mainScroll")) ?: root
-        PrerenderedGlass.request(
-            anchor = glassAnchor,
-            themeId = p.id,
-            wallpaper = wall,
-            base = p.bg,
-            orb1 = p.orb1,
-            orb2 = p.orb2,
-            orb3 = p.orb3,
-            dark = p.dark,
-            luminosity = if (p.dark) c("#18080D18") else c("#100A1416"),
-            noiseAlpha = 5,
-        )
+        // v1.6.13: no pre-rendered backdrop bitmap for main-screen glass.
         activity.findViewById<View>(id(ctx, "mainScroll"))?.background =
             AmbientGlassBackdrop(p.bg, p.orb1, p.orb2, p.orb3, blurRadiusDp = 0f).also {
                 it.setDensity(density)
@@ -576,8 +594,8 @@ object UiTheme {
         activity.findViewById<View>(id(ctx, "navRail"))?.let { rail ->
             val railGlass = SoftGlassDrawable(
                 ctx = ctx,
-                fillTop = p.railTop,
-                fillBottom = p.railBottom,
+                fillTop = if (p.dark) withAlpha(c("#1C2433"), 0xC2) else withAlpha(lighten(p.bg, 0.78f), 0xB8),
+                fillBottom = if (p.dark) withAlpha(c("#141A26"), 0xB0) else withAlpha(lighten(p.bg, 0.62f), 0xA8),
                 rimTopLeft = p.railBorder,
                 rimMid = if (p.dark) c("#18FFFFFF") else c("#40FFFFFF"),
                 rimBottomRight = p.railBorder,
@@ -677,7 +695,8 @@ object UiTheme {
             opt.background = if (sel) {
                 glassPill(
                     ctx,
-                    p.navActiveTop, p.navActiveBottom,
+                    if (p.dark) c("#CC2A3E63") else c("#E6FFFFFF"),
+                    if (p.dark) c("#B8223454") else withAlpha(lighten(p.bg, 0.70f), 0xD0),
                     p.navActiveRimTL,
                     if (p.dark) c("#3860A5FA") else c("#80FFFFFF"),
                     p.navActiveRimBR,
@@ -687,8 +706,8 @@ object UiTheme {
             } else {
                 glassPill(
                     ctx,
-                    if (p.dark) c("#40151C2C") else c("#30FFFFFF"),
-                    if (p.dark) c("#2E101624") else c("#18FFFFFF"),
+                    if (p.dark) c("#B81C2638") else c("#B8FFFFFF"),
+                    if (p.dark) c("#A8141C2C") else c("#A0FFFFFF"),
                     if (p.dark) c("#4DFFFFFF") else c("#CCFFFFFF"),
                     if (p.dark) c("#18FFFFFF") else c("#40FFFFFF"),
                     if (p.dark) c("#2E93C5FD") else c("#88FFFFFF"),

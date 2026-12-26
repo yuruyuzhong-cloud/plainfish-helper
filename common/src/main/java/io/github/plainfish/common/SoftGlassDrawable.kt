@@ -119,6 +119,12 @@ class SoftGlassDrawable(
         anchorRef = java.lang.ref.WeakReference(anchor)
     }
 
+    fun clearPrerendered() {
+        usePrerendered = false
+        hostRef = null
+        anchorRef = null
+    }
+
     @Volatile
     var blurredBackdrop: Bitmap? = null
         set(value) {
@@ -220,7 +226,7 @@ class SoftGlassDrawable(
         // --- Layer 1: Acrylic / Mica Base ---
         // 1a. Pre-rendered frosted backdrop slice (main screen), or legacy snapshot / overlay window blur.
         var drewPrerendered = false
-        if (usePrerendered) {
+        if (false && usePrerendered) {
             val bmp = PrerenderedGlass.glass
             val host = hostRef?.get()
             val anchor = anchorRef?.get() ?: PrerenderedGlass.anchor()
